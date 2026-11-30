@@ -140,6 +140,9 @@ namespace C7GameData {
 				if (civ3Tile.BarbarianCamp) {
 					tile.overlays.Add(BARBARIAN_CAMP);
 				}
+				if (civ3Tile.GoodyHut) {
+					tile.overlays.Add(GOODY_HUT);
+				}
 				if (civ3Tile.HasRuins) {
 					tile.overlays.Add(RUINS);
 				}
@@ -329,6 +332,10 @@ namespace C7GameData {
 				if (civ3Tile.BarbarianCamp) {
 					tile.overlays.Add(BARBARIAN_CAMP);
 					knownImprovements.Add(BARBARIAN_CAMP);
+				}
+				if (civ3Tile.GoodyHut) {
+					tile.overlays.Add(GOODY_HUT);
+					knownImprovements.Add(GOODY_HUT);
 				}
 				if (civ3Tile.Ruin > 0) {
 					tile.overlays.Add(RUINS);
@@ -1468,6 +1475,7 @@ namespace C7GameData {
 				if (prto.LethalSeaBombardment) prototype.flags.Add(SaveUnitPrototype.Flag.LethalSeaBombardment);
 				if (prto.Radar) prototype.flags.Add(SaveUnitPrototype.Flag.Radar);
 				if (prto.Wheeled) prototype.flags.Add(SaveUnitPrototype.Flag.Wheeled);
+				if (prto.AllTerrainAsRoads) prototype.flags.Add(SaveUnitPrototype.Flag.AllTerrainAsRoads);
 
 				prototype.actions.UnionWith(GetUnitActions(prto));
 				prototype.terraformActions.UnionWith(GetUnitTerraforms(prto).Select(tfKey => terraformIdByCiv3Key[tfKey]));
