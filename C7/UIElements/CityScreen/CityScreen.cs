@@ -379,27 +379,75 @@ public partial class CityScreen : Control {
 		}
 
 		foreach ((Building building, int commerce, int culture) in city.GetPerBuildingYields()) {
-			HBoxContainer row = new();
-			row.AddChild(new Label() {
-				Text = building.name
-			});
-
-			List<string> yieldTexts = new();
-			if (commerce != 0) {
-				yieldTexts.Add($"{commerce} gold");
-			}
-			if (culture != 0) {
-				yieldTexts.Add($"{culture} cul");
-			}
-			if (yieldTexts.Count > 0) {
-				row.AddChild(new Label() {
-					Text = string.Join(" ", yieldTexts),
-					HorizontalAlignment = HorizontalAlignment.Right,
-					SizeFlagsHorizontal = SizeFlags.ExpandFill
-				});
-			}
-			existingBuildings.AddChild(row);
+			existingBuildings.AddChild(BuildBuildingRow(building, commerce, culture));
 		}
+	}
+
+	private HBoxContainer BuildBuildingRow(Building building, int commerce, int culture) {
+		HBoxContainer row = new();
+		row.AddThemeConstantOverride("separation", 4);
+
+		TextureRect buildingIcon = new() {
+			Texture = TextureLoader.Load("building_icons.small", building, useCache: true),
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+			CustomMinimumSize = new Vector2(32, 32),
+		};
+		row.AddChild(buildingIcon);
+
+		VBoxContainer details = new();
+		details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		details.AddThemeConstantOverride("separation", 0);
+
+		Label nameLabel = new() {
+			Text = building.name,
+		};
+		nameLabel.AddThemeFontSizeOverride("font_size", 10);
+		details.AddChild(nameLabel);
+
+		if (commerce != 0 || culture != 0) {
+			HBoxContainer yieldRow = new();
+			yieldRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+
+			if (commerce != 0) {
+				string textureKey = commerce > 0 ? "icons.good_gold" : "icons.wasted_gold";
+				yieldRow.AddChild(BuildOverlappingIconGroup(textureKey, Math.Abs(commerce), $"{commerce} gold/turn"));
+			}
+
+			Control spacer = new() {
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			};
+			yieldRow.AddChild(spacer);
+
+			if (culture != 0) {
+				yieldRow.AddChild(BuildOverlappingIconGroup("icons.music_note", Math.Abs(culture), $"{culture} culture/turn"));
+			}
+
+			details.AddChild(yieldRow);
+		}
+
+		row.AddChild(details);
+		return row;
+	}
+
+	private HBoxContainer BuildOverlappingIconGroup(string textureKey, int count, string tooltip) {
+		HBoxContainer group = new();
+		group.AddThemeConstantOverride("separation", count > 1 ? -8 : 0);
+
+		ImageTexture texture = TextureLoader.Load(textureKey);
+		for (int i = 0; i < count; ++i) {
+			TextureRect icon = new() {
+				Texture = texture,
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+				CustomMinimumSize = new Vector2(20, 20),
+				TooltipText = tooltip,
+				MouseFilter = MouseFilterEnum.Stop,
+			};
+			group.AddChild(icon);
+		}
+
+		return group;
 	}
 
 	private void RenderFoodDetails(City city) {
