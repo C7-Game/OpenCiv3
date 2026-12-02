@@ -66,8 +66,7 @@ public partial class MiniMap : Control {
 
 			// Draw the viewport bounds as a rectangle
 			if (mapView != null) {
-				var vr = mapView.getVisibleRegion();
-				controls.DrawBounds(mapImage, map, vr);
+				MiniMapControls.DrawBounds(frame, map, mapView);
 			}
 
 			// Render the image
