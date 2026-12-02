@@ -380,6 +380,10 @@ textures.icons = {
     path = CITY_SCREEN_ICONS,
     crop_region = { 528, 1, 30, 30 },
   },
+  music_note = {
+    path = CITY_SCREEN_ICONS,
+    crop_region = { 567, 4, 13, 24 },
+  },
   content_face = {
 	  path = CITY_SCREEN_ICONS,
 	  crop_region = { 591, 2, 29, 29 },
