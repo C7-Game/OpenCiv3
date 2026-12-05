@@ -129,6 +129,7 @@ namespace C7GameData {
 				this.shieldsStored = shields;
 		}
 
+		//TODO: returning IEnumerable will save the cost of building and discarding the List. Check that this would work everywhere.
 		public List<CityBuilding> GetBuildings() {
 			HashSet<Building> buildingsSeen = new();
 			List<CityBuilding> result = new();
@@ -163,6 +164,14 @@ namespace C7GameData {
 			}
 
 			return result;
+		}
+
+		public IEnumerable<CityBuilding> ActiveBuildings() {
+			return GetBuildings().Where(cb => !cb.building.IsObsolete(owner));
+		}
+
+		public IEnumerable<CityBuilding> ActiveConstructedBuildings() {
+			return constructed_buildings.Where(cb => !cb.building.IsObsolete(owner));
 		}
 
 		public IEnumerable<IProducible> ListProductionOptions(GameData gameData) {
@@ -424,12 +433,8 @@ namespace C7GameData {
 			// If the city doesn't have fresh water and doesn't have an aqueduct
 			// then it can't grow into a city.
 
-			bool canGrowIntoCity = hasFreshwaterAccess || GetBuildings()
-				.Select(cb => cb.building)
-				.Where(bldg => !bldg.IsObsolete(this.owner))
-				.Any(bldg => bldg.allowsCitySize2 || bldg.allowsCitySize3);
-
-			if (!canGrowIntoCity) {
+			if (!hasFreshwaterAccess &&
+	 			!ActiveBuildings().Any(cb => cb.building.allowsCitySize2 || cb.building.allowsCitySize3)) {
 				return false;
 			}
 
@@ -440,34 +445,19 @@ namespace C7GameData {
 
 			// If we're a city trying to grow into a metropolis, we need a
 			// hospital.
-			foreach (Building b in GetBuildings()
-				.Select(cb => cb.building)
-				.Where(bldg => !bldg.IsObsolete(this.owner))) {
-				if (b.allowsCitySize3) {
-					return true;
-				}
+			if (ActiveBuildings().Any(cb => cb.building.allowsCitySize3)) {
+				return true;
 			}
+
 			return false;
 		}
 
 		public bool HasGranary() {
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			foreach (CityBuilding cb in GetBuildings()) {
-				if (cb.building.doublesCityGrowthRate) {
-					return true;
-				}
-			}
-			return false;
+			return ActiveBuildings().Any(cb => cb.building.doublesCityGrowthRate);
 		}
 
 		public bool HasWalls() {
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			foreach (CityBuilding cb in GetBuildings()) {
-				if (cb.building.providesWalls) {
-					return true;
-				}
-			}
-			return false;
+			return ActiveBuildings().Any(cb => cb.building.providesWalls);
 		}
 
 		public IEnumerable<StrengthBonus> GetDefenseBonuses() {
@@ -485,8 +475,7 @@ namespace C7GameData {
 			bool isTown = residents.Count <= gD.rules.MaximumLevel1CitySize;
 
 			// Buildings, such as walls, can also give bonuses.
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			foreach (CityBuilding cb in GetBuildings()) {
+			foreach (CityBuilding cb in ActiveBuildings()) {
 				if (cb.building.combatDefenseBonus is not StrengthBonus defenseBonus) {
 					continue;
 				}
@@ -577,10 +566,7 @@ namespace C7GameData {
 			// bonuses only come from buildings in this city, including wonders
 			// built here, and it avoids the cost of collecting every wonder in
 			// the empire each time.
-			List<Building> activeBuildings = constructed_buildings
-				.Select(cb => cb.building)
-				.Where(b => !b.IsObsolete(owner))
-				.ToList();
+			List<Building> activeBuildings = [..ActiveConstructedBuildings().Select(cb => cb.building)];
 			double researchMultiplier = 1 + activeBuildings.Sum(b => b.researchBonus);
 			double luxuryMultiplier = 1 + activeBuildings.Sum(b => b.luxuryBonus);
 			double taxMultiplier = 1 + activeBuildings.Sum(b => b.commerceBonus);
@@ -645,8 +631,7 @@ namespace C7GameData {
 
 		public int MaintenanceCostsRaw() {
 			int result = 0;
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			foreach (CityBuilding cb in constructed_buildings) {
+			foreach (CityBuilding cb in ActiveConstructedBuildings()) {
 				result += cb.building.maintenanceCost;
 			}
 			return result;
@@ -725,13 +710,7 @@ namespace C7GameData {
 		}
 
 		public int GetCulturePerTurnRaw() {
-			int result = 0;
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			foreach (CityBuilding cb in GetBuildings()) {
-				var multiplier = AgeMultiplier(cb);
-				result += cb.building.culturePerTurn * multiplier;
-			}
-			return result;
+			return ActiveBuildings().Sum(cb => cb.building.culturePerTurn * AgeMultiplier(cb));
 		}
 
 		private int AgeMultiplier(CityBuilding cb) {
@@ -789,8 +768,9 @@ namespace C7GameData {
 			gameData.mapUnits.Add(newUnit);
 			owner.AddUnit(newUnit);
 
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			GetBuildings().ForEach(b => b.building.onFinishedUnitProduction?.Invoke(newUnit));
+			foreach (var b in ActiveBuildings()) {
+				b.building.onFinishedUnitProduction?.Invoke(newUnit);
+			}
 		}
 
 		// The list of tiles that could be worked by this city.
@@ -885,8 +865,7 @@ namespace C7GameData {
 		}
 
 		public void CalculateCorruption(GameData gameData) {
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			List<CityBuilding> buildings = GetBuildings();
+			List<CityBuilding> buildings = [..ActiveBuildings()];
 			int numAntiCorruptionBuildings = buildings.Count(x => x.building.reducesCorruption);
 
 			// TODO: Handle the SPHQ.
@@ -909,8 +888,7 @@ namespace C7GameData {
 		// the borders need to be updated.
 		public bool UpdateCultureAndCheckForExpansion() {
 			int start = GetBorderExpansionLevel();
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			foreach (CityBuilding cb in GetBuildings()) {
+			foreach (CityBuilding cb in ActiveBuildings()) {
 				cb.totalCulture += cb.building.culturePerTurn;
 			}
 
@@ -1008,7 +986,6 @@ namespace C7GameData {
 			// but it costs 2 "points" from the contentToHappy counter, and is
 			// only applied if there are no content faces.
 			int contentToHappyMoves = 0;
-			int unhappyToContentMoves = 0;
 
 			// Each citizen lost to pop rushing has a 20 turn penalty, so
 			// multiple citizens lost causes multiple unhappy faces.
@@ -1022,13 +999,8 @@ namespace C7GameData {
 
 			// Building happiness/unhappiness, which only affects the unhappy to
 			// content transition, nothing with happy faces.
-			foreach (CityBuilding cb in GetBuildings()) {
-				if (cb.building.IsObsolete(owner)) {
-					continue;
-				}
-				unhappyToContentMoves -= cb.building.unhappyFacesInCity;
-				unhappyToContentMoves += cb.building.contentFacesInCity;
-			}
+
+			int unhappyToContentMoves = ActiveBuildings().Sum(cb => cb.building.contentFacesInCity - cb.building.unhappyFacesInCity);
 
 			// Buildings in our other cities with an empire-wide effect.
 			unhappyToContentMoves += owner.GetNetContentFacesFromOtherCities(this);
@@ -1047,8 +1019,7 @@ namespace C7GameData {
 
 			// As do luxury resources, which can be boosted by marketplaces.
 			int effectiveLux = GetLuxuries(gameData).Keys.Count;
-			// TODO: Skip obsolete buildings (see Building.IsObsolete).
-			if (GetBuildings().Any(x => x.building.increasesLuxuryTrade)) {
+			if (ActiveBuildings().Any(x => x.building.increasesLuxuryTrade)) {
 				effectiveLux = (int)(Math.Floor(effectiveLux / 2f) * Math.Ceiling(effectiveLux / 2f) + Math.Ceiling(effectiveLux / 2f));
 			}
 			contentToHappyMoves += effectiveLux;
