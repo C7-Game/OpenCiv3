@@ -427,8 +427,7 @@ namespace C7GameData {
 				result.maintenance += city.MaintenanceCosts();
 				result.wealthProduction += cityCommerce.wealth;
 
-				// TODO: Skip obsolete buildings (see Building.IsObsolete).
-				interestBuildings += city.constructed_buildings.Count(cb => cb.building.HasWonderFlag(SaveBuilding.WonderFlag.TreasuryEarnsInterest));
+				interestBuildings += city.ActiveConstructedBuildings().Count(cb => cb.building.HasWonderFlag(SaveBuilding.WonderFlag.TreasuryEarnsInterest));
 
 				foreach (CityResident cr in city.residents) {
 					// Split city income into "regular citizen" and "tax collector" buckets
@@ -678,8 +677,7 @@ namespace C7GameData {
 				// We use constructed_buildings here because great wonders can't
 				// supply small wonders like forbidden palaces, so we can avoid
 				// doing extra work for each city.
-				foreach (CityBuilding cb in c.constructed_buildings) {
-					// TODO: Skip obsolete buildings (see Building.IsObsolete).
+				foreach (CityBuilding cb in c.ActiveConstructedBuildings()) {
 					if (cb.building.HasWonderFlag(SaveBuilding.WonderFlag.ReducesCorruption)) {
 						++numCorruptionReducingSmallWondersInEmpire;
 					}
@@ -1060,8 +1058,7 @@ namespace C7GameData {
 				// We use constructed_buildings here because great wonders can't
 				// supply small wonders like forbidden palaces, so we can avoid
 				// doing extra work for each city.
-				// TODO: Skip obsolete buildings (see Building.IsObsolete).
-				if (c.constructed_buildings.Any(x => x.building.HasWonderFlag(SaveBuilding.WonderFlag.ReducesCorruption))) {
+				if (c.ActiveConstructedBuildings().Any(x => x.building.HasWonderFlag(SaveBuilding.WonderFlag.ReducesCorruption))) {
 					citiesWithCorruptionWonders.Add(c);
 				}
 			}
@@ -1116,10 +1113,7 @@ namespace C7GameData {
 				if (c == city) {
 					continue;
 				}
-				foreach (CityBuilding cb in c.constructed_buildings) {
-					if (cb.building.IsObsolete(this)) {
-						continue;
-					}
+				foreach (CityBuilding cb in c.ActiveConstructedBuildings()) {
 					if (cb.building.continentalMoodEffects && !c.IsOnSameContinentAs(city)) {
 						continue;
 					}
@@ -1221,7 +1215,7 @@ namespace C7GameData {
 		// Whether any of this player's cities has constructed a building that
 		// matches the predicate and isn't obsolete.
 		public bool OwnsBuilding(Func<Building, bool> predicate) {
-			return cities.Any(c => c.constructed_buildings.Any(cb => !cb.building.IsObsolete(this) && predicate(cb.building)));
+			return cities.Any(c => c.ActiveConstructedBuildings().Any(cb => predicate(cb.building)));
 		}
 
 		// Whether any of this player's cities is currently producing the given
