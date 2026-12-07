@@ -378,6 +378,7 @@ textures.icons = {
   music_note = {
     path = CITY_SCREEN_ICONS,
     crop_region = { 567, 4, 13, 24 },
+    shadows = false
   },
   content_face = {
 	  path = CITY_SCREEN_ICONS,
