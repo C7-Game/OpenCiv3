@@ -1,0 +1,105 @@
+name: Release macOS
+
+# Builds a native macOS .app, signs it with a Developer ID Application
+# certificate, notarizes it, and packages it with the game data.
+#
+# This is intentionally separate from export-c7.yml: signing requires secrets,
+# so it only runs on demand or for tags, never for pull requests.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag, or commit SHA to build
+        required: true
+        default: Development
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.4.1
+  EXPORT_NAME: OpenCiv3
+
+jobs:
+  macos-native:
+    name: macOS (signed + notarized)
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: macos-release
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.inputs.ref || github.ref }}
+        lfs: true
+        submodules: true
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Install Godot and export templates
+      run: scripts/macos/install-godot.sh
+
+    - name: Generate asset credits
+      run: python3 .github/scripts/generate_asset_credits.py C7
+
+    - name: Build app bundle
+      run: scripts/macos/build-app.sh "$RUNNER_TEMP/OpenCiv3.app"
+
+    - name: Import signing certificate
+      env:
+        MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+        MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      run: scripts/macos/import-signing-certificate.sh
+
+    - name: Sign app bundle
+      run: scripts/macos/sign-app.sh "$RUNNER_TEMP/OpenCiv3.app"
+
+    - name: Write notarization API key
+      env:
+        MACOS_NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY_P8 }}
+      run: |
+        umask 077
+        printf '%s' "$MACOS_NOTARY_KEY_P8" | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+
+    - name: Notarize and staple
+      env:
+        APPLE_NOTARY_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+        APPLE_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+        APPLE_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+      run: scripts/macos/notarize-app.sh "$RUNNER_TEMP/OpenCiv3.app"
+
+    - name: Package zip
+      run: scripts/macos/package-zip.sh "$RUNNER_TEMP/OpenCiv3.app" "$RUNNER_TEMP/OpenCiv3-macos.zip"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.EXPORT_NAME }}-macos-notarized
+        path: ${{ runner.temp }}/OpenCiv3-macos.zip
+        if-no-files-found: error
+
+    - name: Attach zip to release
+      if: startsWith(github.ref, 'refs/tags/')
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        tag="$GITHUB_REF_NAME"
+        gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+          || gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+               --title "$tag" --notes "OpenCiv3 $tag"
+        gh release upload "$tag" "$RUNNER_TEMP/OpenCiv3-macos.zip" \
+          --repo "$GITHUB_REPOSITORY" --clobber
+
+    - name: Delete temporary keychain
+      if: always()
+      run: |
+        if [[ -n "${MACOS_KEYCHAIN_PATH:-}" ]]; then
+          security delete-keychain "$MACOS_KEYCHAIN_PATH" 2>/dev/null || true
+        fi
