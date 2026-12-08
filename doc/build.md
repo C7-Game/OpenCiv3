@@ -35,6 +35,15 @@ one folder with `OpenCiv3.app` and the `Assets`, `Text`, and `Lua` directories
 next to it. That layout is what `GamePaths` expects: a Finder-launched app finds
 its data by walking out of `Contents/MacOS`.
 
+The `.app` is not self-contained. Keep it in that folder; if it cannot find
+`Lua/civ3/behaviors.lua` it shows an error dialog and exits instead of starting
+without a ruleset. The zip includes a `README.txt` with the same note for
+players.
+
+The game also needs the artwork and rules from the original Civilization III.
+Set the install folder in Preferences on first launch. Until then the main menu
+opens but most Civilization III artwork is missing.
+
 ### Signed and notarized build
 
 Notarization needs a paid Apple Developer Program membership. A free Apple ID

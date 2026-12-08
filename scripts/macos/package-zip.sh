@@ -34,11 +34,36 @@ for entry in Assets Text Lua; do
 	ditto "${PROJECT_DIR}/${entry}" "${STAGE}/${entry}"
 done
 rm -rf "${STAGE}/Assets/.git" "${STAGE}/Assets/.gitignore" "${STAGE}/Assets/.gitattributes"
+find "${STAGE}" -name '.DS_Store' -delete
 
 cp "${REPO_ROOT}/LICENSE" "${STAGE}/LICENSE"
 if [[ -f "${REPO_ROOT}/NOTICE.md" ]]; then
 	cp "${REPO_ROOT}/NOTICE.md" "${STAGE}/Text/NOTICE.md"
 fi
+
+cat >"${STAGE}/README.txt" <<'EOF'
+OpenCiv3 for macOS
+==================
+
+Keep this folder together. OpenCiv3.app needs the Assets, Text and Lua
+folders next to it:
+
+    OpenCiv3-macos/
+      OpenCiv3.app
+      Assets/
+      Lua/
+      Text/
+
+Start the game by double-clicking OpenCiv3.app inside this folder. If you
+move the .app on its own (for example to /Applications), it will not find
+its game data and will not start.
+
+OpenCiv3 uses the artwork and rules from the original Civilization III.
+Set your Civilization III install folder in Preferences on first launch.
+
+Requires macOS 11 or newer on Apple Silicon, or macOS 10.15 or newer on
+Intel Macs.
+EOF
 
 log "Creating ${OUT_ZIP}"
 mkdir -p "$(dirname "${OUT_ZIP}")"
