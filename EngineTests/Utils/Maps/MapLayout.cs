@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace EngineTests.Utils.Maps;
 
@@ -19,12 +18,32 @@ the individual notations.
 */
 public abstract class MapLayout {
 
+	// the character that marks an expected tile in a layout
+	public const char ExpectedTileCharacter = 'x';
+
+	// the character that marks the tile the player's unit is on in a layout
+	public const char UnitTileCharacter = '@';
+
 	// the number of tile columns and rows in the diagonal game map this layout describes
 	public abstract (int width, int height) MapSize { get; }
 
 	// the layout character at the tile with the given coordinates, or ' ' when the notation
 	// has no character for that position
 	public abstract char CharacterAt(int xCoordinate, int yCoordinate);
+
+	// the tile coordinates of the position marked as the player's unit
+	public (int xCoordinate, int yCoordinate) UnitPosition() {
+		var (width, height) = MapSize;
+		for (int row = 0; row < height; row++) {
+			for (int column = 0; column < width; column++) {
+				int xCoordinate = row % 2 + column * 2;
+				if (CharacterAt(xCoordinate, row) == UnitTileCharacter) {
+					return (xCoordinate, row);
+				}
+			}
+		}
+		throw new InvalidOperationException($"Layout has no unit character mark ('{UnitTileCharacter}')");
+	}
 
 	// the number of map positions carrying the given character
 	public virtual int CountCharacter(char character) {
@@ -38,21 +57,5 @@ public abstract class MapLayout {
 			}
 		}
 		return count;
-	}
-
-	// the layout rendered in the diagonal notation
-	public virtual List<string> ToDiagonalLayout() {
-		var (width, height) = MapSize;
-		var rows = new List<string>();
-		for (int row = 0; row < height; row++) {
-			char[] line = new char[width * 2];
-			Array.Fill(line, ' ');
-			for (int column = 0; column < width; column++) {
-				char character = CharacterAt(row % 2 + column * 2, row);
-				line[row % 2 + column * 2] = character == ' ' ? '.' : character;
-			}
-			rows.Add(new string(line));
-		}
-		return rows;
 	}
 }

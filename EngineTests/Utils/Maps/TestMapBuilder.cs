@@ -19,11 +19,11 @@ static readonly TestMapBuilder builder =
 
 Then we can build a map:
 
-var map = builder.Build("""
+var map = builder.Build(new TopDownMapLayout("""
 	___
 	_^_
 	_^^
-	""");
+	"""));
 
 Space characters mark positions outside the drawn shape and leave the tile untouched; any
 other character must have a rule.
@@ -38,9 +38,9 @@ public class TestMapBuilder {
 	}
 
 	// build a map based on a layout
-	public TestMap Build(MapLayout layout) {
+	public TestMap Build(MapLayout layout, Player player = null) {
 		var (width, height) = layout.MapSize;
-		var map = new TestMap(width, height);
+		var map = new TestMap(layout, player);
 		for (int row = 0; row < height; row++) {
 			for (int column = 0; column < width; column++) {
 				char character = layout.CharacterAt(row % 2 + column * 2, row);
@@ -50,15 +50,5 @@ public class TestMapBuilder {
 			}
 		}
 		return map;
-	}
-
-	// build a map based on a layout in the diagonal notation
-	public TestMap Build(List<string> layout) {
-		return Build(new DiagonalMapLayout(layout));
-	}
-
-	// build a map based on a layout in the top-down notation
-	public TestMap Build(string topDownMap) {
-		return Build(new TopDownMapLayout(topDownMap));
 	}
 }

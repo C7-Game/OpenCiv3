@@ -33,7 +33,7 @@ public class DiagonalMapLayout : MapLayout {
 		return rows[yCoordinate][xCoordinate];
 	}
 
-	public override List<string> ToDiagonalLayout() {
+	public virtual List<string> RenderAsDiagonal() {
 		return rows;
 	}
 }

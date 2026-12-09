@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using C7GameData;
 using Xunit;
 
 namespace EngineTests.Utils.Maps;
@@ -20,7 +21,7 @@ public class TestMapTest {
 			xxx
 			xxx
 			xxx
-			""").ToDiagonalLayout());
+			""").RenderAsDiagonal());
 	}
 
 	[Fact]
@@ -32,7 +33,7 @@ public class TestMapTest {
 		}, new TopDownMapLayout("""
 			xx
 			xx
-			""").ToDiagonalLayout());
+			""").RenderAsDiagonal());
 	}
 
 	[Fact]
@@ -42,12 +43,12 @@ public class TestMapTest {
 				xxx
 				xxx
 				xxx
-			""").ToDiagonalLayout());
+			""").RenderAsDiagonal());
 	}
 
 	[Fact]
 	public void DiagonalLayoutRoundTrips() {
-		Assert.Equal(rhombus, new DiagonalMapLayout(rhombus).ToDiagonalLayout());
+		Assert.Equal(rhombus, new DiagonalMapLayout(rhombus).RenderAsDiagonal());
 	}
 
 	[Fact]
@@ -58,6 +59,34 @@ public class TestMapTest {
 			xxx
 			xxx
 			""");
-		Assert.Equal(diagonal.ToDiagonalLayout(), topDown.ToDiagonalLayout());
+		Assert.Equal(diagonal.RenderAsDiagonal(), topDown.RenderAsDiagonal());
+	}
+
+	[Fact]
+	public void UnitCharacterMarkDesignatesTheUnitTile() {
+		var layout = new TopDownMapLayout("""
+			...
+			.@.
+			...
+			""");
+		Assert.Equal((2, 2), layout.UnitPosition());
+		var map = new TestMap(layout, new Player());
+		Assert.Equal(2, map.UnitTile.XCoordinate);
+		Assert.Equal(2, map.UnitTile.YCoordinate);
+	}
+
+	[Fact]
+	public void UnitCharacterMarkMustMatchTheGivenTile() {
+		var layout = new TopDownMapLayout("""
+			...
+			.@.
+			...
+			""");
+		var map = new TestMap(layout);
+		Assert.Equal(Tile.NONE, map.UnitTile);
+
+		var map2 = new TestMap(layout, new Player());
+		var wrong = map.TileAt(0, 0);
+		Assert.NotEqual(wrong, map2.UnitTile);
 	}
 }

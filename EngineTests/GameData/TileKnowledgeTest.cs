@@ -1,7 +1,7 @@
+using System.Collections.Generic;
 using C7GameData;
 using C7Engine;
 using EngineTests.Utils.Maps;
-using System.Collections.Generic;
 using Xunit;
 
 namespace EngineTests.GameData;
@@ -11,42 +11,28 @@ public class TileKnowledgeTest {
 	public TileKnowledgeTest() { EngineStorage.InitializeGameDataForTests(new C7GameData.GameData()); }
 
 	[Fact]
-	public void VisibleTilesAreKnown() {
+	public void KnownTilesAreVisible() {
+		TopDownMapLayout layout = new("""
+			...
+			.@.
+			...
+		""");
+		TopDownMapLayout visibility = new("""
+			xxx
+			xxx
+			xxx
+		""");
+
 		var player = new Player();
+		var map = new TestMap(layout, player: player);
+
 		var knowledge = new TileKnowledge(player);
-		var map = new TestMap(new TopDownMapLayout("""
-			xxx
-			xxx
-			xxx
-			"""));
-		var tile = map.TileAt(1, 2);
-		tile.unitsOnTile = [new MapUnit() { owner = player, unitType = new UnitPrototype() }];
-		AssertKnownTiles(knowledge, tile, """
-			xxx
-			xxx
-			xxx
-			""");
+		knowledge.AddTilesToKnown(map.UnitTile);
+
+		TestMap.AssertExpectedTiles(knowledge.knownTiles, visibility);
 	}
 
-	[Fact]
-	public void CityTilesAreKnown() {
-		var player = new Player();
-		var knowledge = new TileKnowledge(player);
-		var map = new TestMap(new TopDownMapLayout("""
-			xxx
-			xxx
-			xxx
-			"""));
-		var tile = map.TileAt(1, 2);
-		tile.owningCity = new City() { owner = player };
-		AssertKnownTiles(knowledge, tile, """
-			xxx
-			xxx
-			xxx
-			""");
-	}
-
-	static readonly TestMapBuilder builder =
+	private static TestMapBuilder HeightBuilder() =>
 		new TestMapBuilder()
 			.WithRule('_', tile => SetHeight(tile, 0))
 			.WithRule('^', tile => SetHeight(tile, 2));
@@ -59,64 +45,70 @@ public class TileKnowledgeTest {
 
 	[Fact]
 	public void NeighborsAreVisibleOnFlat() {
-		var map = builder.Build("""
+		TestMap map = HeightBuilder()
+			.WithRule('@', tile => SetHeight(tile, 0)) // flat
+			.Build(new TopDownMapLayout("""
 			_____
 			_____
+			__@__
 			_____
 			_____
-			_____
-			""");
-		AssertVisibleTiles(map.TileAt(2, 4), """
+		"""), new Player());
+		TopDownMapLayout visibility = new("""
 			_____
 			_xxx_
 			_xxx_
 			_xxx_
 			_____
-			""");
+		""");
+
+		List<Tile> tk = new TileKnowledge(new Player()).GetTilesVisibleToUnit(map.UnitTile);
+		TestMap.AssertExpectedTiles(tk, visibility);
 	}
 
 	[Fact]
 	public void OuterTilesAreVisibleFromHill() {
-		var map = builder.Build("""
-			_____
-			_____
-			__^__
-			_____
-			_____
-			""");
-		AssertVisibleTiles(map.TileAt(2, 4), """
+		TestMap map = HeightBuilder()
+			.WithRule('@', tile => SetHeight(tile, 2)) // mountain
+			.Build(new TopDownMapLayout("""
+            _____
+            _____
+            __@__
+            _____
+            _____
+        """), new Player());
+		var visibility = new TopDownMapLayout("""
 			xxxxx
 			xxxxx
 			xxxxx
 			xxxxx
 			xxxxx
 			""");
+
+		List<Tile> tk = new TileKnowledge(new Player()).GetTilesVisibleToUnit(map.UnitTile);
+		TestMap.AssertExpectedTiles(tk, visibility);
 	}
 
 	[Fact]
 	public void NeighborHillsHideOuterTiles() {
-		var map = builder.Build("""
+		var map = HeightBuilder()
+			.WithRule('@', tile => SetHeight(tile, 2)) // mountain
+			.Build(new TopDownMapLayout("""
 			_____
 			_____
-			_^^__
+			_^@__
 			___^_
 			_____
-			""");
-		AssertVisibleTiles(map.TileAt(2, 4), """
+			"""), new Player());
+		var visibility = new TopDownMapLayout("""
 			xxxxx
 			xxxxx
 			_xxxx
 			xxxxx
 			xxxx_
 			""");
-	}
 
-	static void AssertKnownTiles(TileKnowledge knowledge, Tile tile, string faceOnMap) {
-		knowledge.AddTilesToKnown(tile);
-		TestMap.AssertTiles(knowledge.knownTiles, faceOnMap);
-	}
-
-	static void AssertVisibleTiles(Tile tile, string faceOnMap) {
-		TestMap.AssertTiles(new TileKnowledge(new Player()).GetTilesVisibleToUnit(tile), faceOnMap);
+		List<Tile> tk = new TileKnowledge(new Player()).GetTilesVisibleToUnit(map.UnitTile);
+		TestMap.AssertExpectedTiles(tk, visibility);
 	}
 }

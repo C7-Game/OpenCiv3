@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace EngineTests.Utils.Maps;
@@ -73,5 +74,20 @@ public class TopDownMapLayout : MapLayout {
 		bool inside = topDownRow >= 0 && topDownRow < rows.Length
 			&& topDownColumn >= 0 && topDownColumn < rows[topDownRow].Length;
 		return inside ? rows[topDownRow][topDownColumn] : ' ';
+	}
+
+	public virtual List<string> RenderAsDiagonal() {
+		var (width, height) = MapSize;
+		var rows = new List<string>();
+		for (int row = 0; row < height; row++) {
+			char[] line = new char[width * 2];
+			Array.Fill(line, ' ');
+			for (int column = 0; column < width; column++) {
+				char character = CharacterAt(row % 2 + column * 2, row);
+				line[row % 2 + column * 2] = character == ' ' ? '.' : character;
+			}
+			rows.Add(new string(line));
+		}
+		return rows;
 	}
 }

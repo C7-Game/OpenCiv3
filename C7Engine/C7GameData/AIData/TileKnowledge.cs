@@ -98,7 +98,7 @@ namespace C7GameData {
 			var anyRadarUnits = unitLocation.unitsOnTile.Any(u => u.unitType.hasRadar);
 			if (anyRadarUnits) {
 				result.UnionWith(unitLocation.GetTilesWithinTileSquare(rules.RadarTileVisibility).Where(Tile.IsTileValid));
-				return [..result];
+				return [.. result];
 			}
 
 			foreach (var (innerTileDirection, innerRingNeighbor) in unitLocation.neighbors) {
@@ -170,7 +170,7 @@ namespace C7GameData {
 					}
 				}
 			}
-			return [..result];
+			return [.. result];
 		}
 
 		// neighboring tiles should not be added when loading tile knowledge
