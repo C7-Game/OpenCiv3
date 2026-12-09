@@ -1,6 +1,6 @@
 using C7GameData;
 using C7Engine;
-using EngineTests.Utils;
+using EngineTests.Utils.Maps;
 using System.Collections.Generic;
 using Xunit;
 
@@ -14,32 +14,36 @@ public class TileKnowledgeTest {
 	public void VisibleTilesAreKnown() {
 		var player = new Player();
 		var knowledge = new TileKnowledge(player);
-		var map = new TestMap(3, 5);
+		var map = new TestMap(new TopDownMapLayout("""
+			xxx
+			xxx
+			xxx
+			"""));
 		var tile = map.TileAt(1, 2);
 		tile.unitsOnTile = [new MapUnit() { owner = player, unitType = new UnitPrototype() }];
-		AssertKnownTiles(knowledge, tile, [
-			". x . ",
-			" x x .",
-			"x x x ",
-			" x x .",
-			". x . "
-		]);
+		AssertKnownTiles(knowledge, tile, """
+			xxx
+			xxx
+			xxx
+			""");
 	}
 
 	[Fact]
 	public void CityTilesAreKnown() {
 		var player = new Player();
 		var knowledge = new TileKnowledge(player);
-		var map = new TestMap(3, 5);
+		var map = new TestMap(new TopDownMapLayout("""
+			xxx
+			xxx
+			xxx
+			"""));
 		var tile = map.TileAt(1, 2);
 		tile.owningCity = new City() { owner = player };
-		AssertKnownTiles(knowledge, tile, [
-			". x . ",
-			" x x .",
-			"x x x ",
-			" x x .",
-			". x . "
-		]);
+		AssertKnownTiles(knowledge, tile, """
+			xxx
+			xxx
+			xxx
+			""");
 	}
 
 	static readonly TestMapBuilder builder =
@@ -55,88 +59,64 @@ public class TileKnowledgeTest {
 
 	[Fact]
 	public void NeighborsAreVisibleOnFlat() {
-		var map = builder.Build([
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ "
-		]);
-		AssertVisibleTiles(map.TileAt(2, 4), [
-			". . . . . ",
-			" . . . . .",
-			". . x . . ",
-			" . x x . .",
-			". x x x . ",
-			" . x x . .",
-			". . x . . ",
-			" . . . . .",
-			". . . . . "
-		]);
+		var map = builder.Build("""
+			_____
+			_____
+			_____
+			_____
+			_____
+			""");
+		AssertVisibleTiles(map.TileAt(2, 4), """
+			_____
+			_xxx_
+			_xxx_
+			_xxx_
+			_____
+			""");
 	}
 
 	[Fact]
 	public void OuterTilesAreVisibleFromHill() {
-		var map = builder.Build([
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ ^ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ "
-		]);
-		AssertVisibleTiles(map.TileAt(2, 4), [
-			". . x . . ",
-			" . x x . .",
-			". x x x . ",
-			" x x x x .",
-			"x x x x x ",
-			" x x x x .",
-			". x x x . ",
-			" . x x . .",
-			". . x . . "
-		]);
+		var map = builder.Build("""
+			_____
+			_____
+			__^__
+			_____
+			_____
+			""");
+		AssertVisibleTiles(map.TileAt(2, 4), """
+			xxxxx
+			xxxxx
+			xxxxx
+			xxxxx
+			xxxxx
+			""");
 	}
 
 	[Fact]
 	public void NeighborHillsHideOuterTiles() {
-		var map = builder.Build([
-			"_ _ _ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ ",
-			" _ ^ _ _ _",
-			"_ _ ^ _ _ ",
-			" _ _ _ _ _",
-			"_ _ ^ _ _ ",
-			" _ _ _ _ _",
-			"_ _ _ _ _ "
-		]);
-		AssertVisibleTiles(map.TileAt(2, 4), [
-			". . x . . ",
-			" . x x . .",
-			". . x x . ",
-			" x x x x .",
-			"x x x x x ",
-			" x x x x .",
-			". x x x . ",
-			" . x x . .",
-			". . . . . "
-		]);
+		var map = builder.Build("""
+			_____
+			_____
+			_^^__
+			___^_
+			_____
+			""");
+		AssertVisibleTiles(map.TileAt(2, 4), """
+			xxxxx
+			xxxxx
+			_xxxx
+			xxxxx
+			xxxx_
+			""");
 	}
 
-	static void AssertKnownTiles(TileKnowledge knowledge, Tile tile, List<string> layout) {
+	static void AssertKnownTiles(TileKnowledge knowledge, Tile tile, string faceOnMap) {
 		knowledge.AddTilesToKnown(tile);
-		TestMap.AssertTiles(knowledge.knownTiles, layout);
+		TestMap.AssertTiles(knowledge.knownTiles, faceOnMap);
 	}
 
-	static void AssertVisibleTiles(Tile tile, List<string> layout) {
-		TestMap.AssertTiles(new TileKnowledge(new Player()).GetTilesVisibleToUnit(tile), layout);
+	static void AssertVisibleTiles(Tile tile, string faceOnMap) {
+		TestMap.AssertTiles(new TileKnowledge(new Player()).GetTilesVisibleToUnit(tile), faceOnMap);
 	}
 }
