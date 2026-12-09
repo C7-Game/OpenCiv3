@@ -28,6 +28,14 @@ mkdir -p "${STAGE}"
 log "Staging ${APP}"
 ditto "${APP}" "${STAGE}/${APP_NAME}.app"
 
+log "Generating asset credits"
+if [[ -f "${REPO_ROOT}/.github/scripts/generate_asset_credits.py" ]]; then
+	python3 "${REPO_ROOT}/.github/scripts/generate_asset_credits.py" "${PROJECT_DIR}" \
+		|| die "could not generate Text/asset_credits.md"
+else
+	die "asset credits generator not found"
+fi
+
 log "Copying game data next to the app bundle"
 for entry in Assets Text Lua; do
 	[[ -d "${PROJECT_DIR}/${entry}" ]] || die "missing ${PROJECT_DIR}/${entry}"
