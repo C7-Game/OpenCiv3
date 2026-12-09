@@ -1,13 +1,136 @@
-[gd_scene load_steps=3 format=3 uid="uid://cla8cx1cxecu2"]
+[gd_scene load_steps=7 format=3 uid="uid://cla8cx1cxecu2"]
 
 [ext_resource type="Script" uid="uid://3ypsgev3rsg7" path="res://UIElements/Advisors/CulturalAdvisor.cs" id="1_c1awi"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_mght3"]
 
-[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background")]
-script = ExtResource("1_c1awi")
-background = NodePath("CulturalAdvisorBG")
+[sub_resource type="LabelSettings" id="LabelSettings_xqkur"]
+font_size = 14
+font_color = Color(1.27546e-06, 0.531399, 2.98411e-06, 1)
 
-[node name="CulturalAdvisorBG" type="TextureRect" parent="."]
+[sub_resource type="LabelSettings" id="LabelSettings_rrbi5"]
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_c1awi"]
+font_size = 14
+font_color = Color(0.376471, 0.376471, 0.376471, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_qlwba"]
+font_size = 14
+font_color = Color(0.842633, 1.24899e-05, 7.41214e-06, 1)
+
+[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "currentDate", "container", "heading", "totalCulture")]
+mouse_filter = 0
+script = ExtResource("1_c1awi")
+background = NodePath("Background")
+currentDate = NodePath("Background/CurrentDate")
+container = NodePath("Background/ScrollContainer/VBoxContainer")
+heading = NodePath("Background/Heading")
+totalCulture = NodePath("Background/TotalCulture")
+
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("1_mght3")
 metadata/_custom_type_script = "uid://doqipc4rnaotx"
+
+[node name="LabelTotalCulture" type="Label" parent="Background"]
+layout_mode = 0
+offset_left = 510.0
+offset_top = 111.0
+offset_right = 664.0
+offset_bottom = 131.0
+text = "Our Total Culture Value"
+label_settings = SubResource("LabelSettings_xqkur")
+horizontal_alignment = 1
+
+[node name="TotalCulture" type="Label" parent="Background"]
+layout_mode = 0
+offset_left = 510.0
+offset_top = 133.0
+offset_right = 664.0
+offset_bottom = 153.0
+text = "nnnn"
+label_settings = SubResource("LabelSettings_xqkur")
+horizontal_alignment = 1
+
+[node name="LabelDate" type="Label" parent="Background"]
+layout_mode = 0
+offset_left = 494.0
+offset_top = 190.0
+offset_right = 601.0
+offset_bottom = 217.0
+text = "Current Date: "
+label_settings = SubResource("LabelSettings_rrbi5")
+
+[node name="CurrentDate" type="Label" parent="Background"]
+layout_mode = 0
+offset_left = 602.0
+offset_top = 190.0
+offset_right = 677.0
+offset_bottom = 217.0
+text = "nnnn XXX"
+label_settings = SubResource("LabelSettings_rrbi5")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Background"]
+layout_mode = 0
+offset_left = 114.0
+offset_top = 311.0
+offset_right = 686.0
+offset_bottom = 673.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Background/ScrollContainer"]
+layout_mode = 2
+
+[node name="Heading" type="HBoxContainer" parent="Background"]
+layout_mode = 0
+offset_left = 118.0
+offset_top = 250.0
+offset_right = 681.0
+offset_bottom = 286.0
+
+[node name="Label" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Cities"
+
+[node name="Label2" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(53, 0)
+layout_mode = 2
+text = "Culture"
+horizontal_alignment = 1
+
+[node name="Label3" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(87, 0)
+layout_mode = 2
+text = "Influence"
+horizontal_alignment = 1
+
+[node name="Label4" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_constants/line_spacing = -4
+text = "Culture
+Rating"
+horizontal_alignment = 1
+
+[node name="Label5" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Label6" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Improvements"
+label_settings = SubResource("LabelSettings_c1awi")
+horizontal_alignment = 1
+
+[node name="Label7" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+
+[node name="Label8" type="Label" parent="Background/Heading"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "Wonders"
+label_settings = SubResource("LabelSettings_qlwba")
+horizontal_alignment = 1
