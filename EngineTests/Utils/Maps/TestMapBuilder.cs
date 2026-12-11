@@ -37,13 +37,13 @@ public class TestMapBuilder {
 		return this;
 	}
 
-	// build a map based on a layout
-	public TestMap Build(MapLayout layout, Player player = null) {
-		var (width, height) = layout.MapSize;
-		var map = new TestMap(layout, player);
+	// build a map based on a terrain layout; unit positions come from the units layout
+	public TestMap Build(MapLayout terrain, MapLayout units, Player player = null) {
+		var (width, height) = terrain.MapSize;
+		var map = new TestMap(terrain, units, player);
 		for (int row = 0; row < height; row++) {
 			for (int column = 0; column < width; column++) {
-				char character = layout.CharacterAt(row % 2 + column * 2, row);
+				char character = terrain.CharacterAt(row % 2 + column * 2, row);
 				if (character != ' ') {
 					rules[character](map.TileAt(column, row));
 				}

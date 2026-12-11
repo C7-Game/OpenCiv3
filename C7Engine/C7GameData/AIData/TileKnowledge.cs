@@ -25,7 +25,16 @@ namespace C7GameData {
 		// The set of tiles this player currently has explorers headed towards.
 		public HashSet<Tile> aiExplorationTargets = new();
 
-		public void AddTilesToKnown(Tile location, bool recomputeActiveTiles = true) {
+		public void AddTilesToKnown(IEnumerable<Tile> tiles, bool recomputeActiveTiles) {
+			foreach (Tile tile in tiles)
+				AddTileToKnown(tile, false);
+
+			if (recomputeActiveTiles) {
+				RecomputeActiveTiles();
+			}
+		}
+
+		public void AddTileToKnown(Tile location, bool recomputeActiveTiles) {
 			knownTiles.Add(location);
 			borderTiles.Remove(location);
 
@@ -81,6 +90,10 @@ namespace C7GameData {
 			}
 
 			return tiles;
+		}
+
+		public List<Tile> GetTilesVisibleToUnits(IEnumerable<Tile> unitTiles) {
+			return unitTiles.SelectMany(GetTilesVisibleToUnit).Distinct().ToList();
 		}
 
 		public List<Tile> GetTilesVisibleToUnit(Tile unitLocation) {
@@ -171,24 +184,6 @@ namespace C7GameData {
 				}
 			}
 			return [.. result];
-		}
-
-		// neighboring tiles should not be added when loading tile knowledge
-		// from a .sav file
-		internal bool AddTileToKnown(Tile unitLocation) {
-			bool added = knownTiles.Add(unitLocation);
-			borderTiles.Remove(unitLocation);
-
-			foreach (Tile border in unitLocation.neighbors.Values) {
-				if (border == Tile.NONE) {
-					continue;
-				}
-				if (!knownTiles.Contains(border)) {
-					borderTiles.Add(border);
-				}
-			}
-
-			return added;
 		}
 
 		public bool isTileKnown(Tile t) {

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using C7GameData;
 using Xunit;
 
@@ -69,10 +71,11 @@ public class TestMapTest {
 			.@.
 			...
 			""");
-		Assert.Equal((2, 2), layout.UnitPosition());
-		var map = new TestMap(layout, new Player());
-		Assert.Equal(2, map.UnitTile.XCoordinate);
-		Assert.Equal(2, map.UnitTile.YCoordinate);
+
+		var unitTile = layout.UnitPositions().Single();
+		Assert.Equal((2, 2), unitTile);
+		Assert.Equal(2, unitTile.xCoordinate);
+		Assert.Equal(2, unitTile.yCoordinate);
 	}
 
 	[Fact]
@@ -82,11 +85,37 @@ public class TestMapTest {
 			.@.
 			...
 			""");
-		var map = new TestMap(layout);
-		Assert.Equal(Tile.NONE, map.UnitTile);
+		var map = new TestMap(layout, layout);
 
-		var map2 = new TestMap(layout, new Player());
+		Assert.Empty(map.UnitTiles);
+
+		var map2 = new TestMap(layout, layout, new Player());
 		var wrong = map.TileAt(0, 0);
-		Assert.NotEqual(wrong, map2.UnitTile);
+		var unitTile = map2.UnitTiles.Single();
+		Assert.NotEqual(wrong, unitTile);
+	}
+
+	[Fact]
+	public void TracksAllUnitsMarkedInTheUnitsLayout() {
+		var terrain = new TopDownMapLayout("""
+			...
+			...
+		""");
+		var units = new TopDownMapLayout("""
+			.@.
+			..@
+		""");
+
+		var player = new Player();
+		var map = new TestMap(terrain, units, player);
+
+		Assert.Equal(2, map.Units.Count);
+		Assert.All(map.Units, unit => Assert.Equal(player, unit.owner));
+		var positions = units.UnitPositions();
+		Assert.Equal(2, positions.Count);
+		for (int i = 0; i < positions.Count; i++) {
+			Assert.Equal(map.TileAt(positions[i]), map.UnitTiles[i]);
+			Assert.Contains(map.Units[i], map.UnitTiles[i].unitsOnTile);
+		}
 	}
 }
