@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://cla8cx1cxecu2"]
+[gd_scene load_steps=8 format=3 uid="uid://cla8cx1cxecu2"]
 
 [ext_resource type="Script" uid="uid://3ypsgev3rsg7" path="res://UIElements/Advisors/CulturalAdvisor.cs" id="1_c1awi"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_mght3"]
@@ -12,19 +12,24 @@ font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_c1awi"]
 font_size = 14
-font_color = Color(0.376471, 0.376471, 0.376471, 1)
+font_color = Color(0.50, 0.50, 0.0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_qlwba"]
 font_size = 14
-font_color = Color(0.842633, 1.24899e-05, 7.41214e-06, 1)
+font_color = Color(0.70, 0.13, 0.13, 1)
 
-[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "currentDate", "container", "heading", "totalCulture")]
+[sub_resource type="LabelSettings" id="LabelSettings_small"]
+font_size = 11
+font_color = Color(0, 0, 0, 1)
+
+[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "buildingsContainer", "cityName", "citiesContainer", "currentDate", "totalCulture")]
 mouse_filter = 0
 script = ExtResource("1_c1awi")
 background = NodePath("Background")
+buildingsContainer = NodePath("Background/BuildingsScroll/BuildingsVBoxContainer")
+cityName = NodePath("Background/CityName")
+citiesContainer = NodePath("Background/CitiesScroll/Cities")
 currentDate = NodePath("Background/CurrentDate")
-container = NodePath("Background/ScrollContainer/VBoxContainer")
-heading = NodePath("Background/Heading")
 totalCulture = NodePath("Background/TotalCulture")
 
 [node name="Background" type="TextureRect" parent="."]
@@ -70,15 +75,60 @@ offset_bottom = 217.0
 text = "nnnn XXX"
 label_settings = SubResource("LabelSettings_rrbi5")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Background"]
+[node name="CitiesScroll" type="ScrollContainer" parent="Background"]
 layout_mode = 0
 offset_left = 114.0
 offset_top = 311.0
 offset_right = 686.0
 offset_bottom = 673.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Background/ScrollContainer"]
+[node name="Cities" type="VBoxContainer" parent="Background/CitiesScroll"]
 layout_mode = 2
+
+[node name="CityRow" type="HBoxContainer" parent="Background/CitiesScroll/Cities"]
+layout_mode = 2
+
+[node name="CityButton" type="Button" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+alignment = 0
+text_overrun_behavior = 3
+
+[node name="CityCulture" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityInfluence" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(87, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityRating" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityEqual" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityImprovements" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_c1awi")
+horizontal_alignment = 1
+
+[node name="CityPlus" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+
+[node name="CityWonder" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_qlwba")
+horizontal_alignment = 1
 
 [node name="Heading" type="HBoxContainer" parent="Background"]
 layout_mode = 0
@@ -87,19 +137,19 @@ offset_top = 250.0
 offset_right = 681.0
 offset_bottom = 286.0
 
-[node name="Label" type="Label" parent="Background/Heading"]
+[node name="CityTitle" type="Label" parent="Background/Heading"]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Cities"
 
 [node name="Label2" type="Label" parent="Background/Heading"]
-custom_minimum_size = Vector2(53, 0)
+custom_minimum_size = Vector2(55, 0)
 layout_mode = 2
 text = "Culture"
 horizontal_alignment = 1
 
 [node name="Label3" type="Label" parent="Background/Heading"]
-custom_minimum_size = Vector2(87, 0)
+custom_minimum_size = Vector2(85, 0)
 layout_mode = 2
 text = "Influence"
 horizontal_alignment = 1
@@ -134,3 +184,60 @@ layout_mode = 2
 text = "Wonders"
 label_settings = SubResource("LabelSettings_qlwba")
 horizontal_alignment = 1
+
+[node name="CityName" type="Label" parent="Background"]
+layout_mode = 0
+offset_left = 738.0
+offset_top = 256.0
+offset_right = 971.0
+offset_bottom = 283.0
+label_settings = SubResource("LabelSettings_rrbi5")
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="BuildingsScroll" type="ScrollContainer" parent="Background"]
+layout_mode = 0
+offset_left = 729.0
+offset_top = 297.0
+offset_right = 983.0
+offset_bottom = 704.0
+
+[node name="BuildingsVBoxContainer" type="VBoxContainer" parent="Background/BuildingsScroll"]
+layout_mode = 2
+
+[node name="BuildingContainer" type="HBoxContainer" parent="Background/BuildingsScroll/BuildingsVBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BuildingIcon" type="TextureRect" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BuildingText" type="VBoxContainer" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/separation = -3
+
+[node name="BuildingName" type="Label" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
+text_overrun_behavior = 3
+
+[node name="BuildingDate" type="Label" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
+
+[node name="BuildingCulture" type="HBoxContainer" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
+
+[node name="CultureHeading" type="Label" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText/BuildingCulture"]
+text = "Total Culture: "
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
+
+[node name="Culture Value" type="Label" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText/BuildingCulture"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")

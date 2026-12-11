@@ -8,9 +8,10 @@ using Godot;
 public partial class CulturalAdvisor : Control, ICulturalView {
 
 	[Export] TextureRect background;
+	[Export] VBoxContainer buildingsContainer;
+	[Export] Label cityName;
+	[Export] VBoxContainer citiesContainer;
 	[Export] Label currentDate;
-	[Export] VBoxContainer container;
-	[Export] HBoxContainer heading;
 	[Export] Label totalCulture;
 
 	private TextureButton _close;
@@ -18,12 +19,14 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	private TextureButton _dialogBox;
 	private Label _dialogBoxLabel;
 
+	CulturalPresenter presenter;
+
 	public CulturalAdvisor() {
 		MouseFilter = MouseFilterEnum.Stop;
 	}
 
 	public override void _Ready() {
-		this.CreateUI();
+		CreateUI();
 	}
 
 	private void CreateUI() {
@@ -45,13 +48,19 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 			// TODO: Choose advisor head
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Culture, AdvisorHead.Mood.Happy, player.EraIndex());
 
-			new CulturalPresenter(gameData).Show(this);
+			presenter = new CulturalPresenter(gameData, this);
+			citiesContainer.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(0);
+			presenter.Show();
 		});
 	}
 
+	string ICulturalView.Date { set => currentDate.Text = value; }
+	string ICulturalView.TotalCulture { set => totalCulture.Text = value; }
+	string ICulturalView.CityName { set => cityName.Text = value; }
+
 	void ICulturalView.SetCity(int index, string name, string culture, string influence, string rating, string improvements, string wonders) {
-		HBoxContainer row = container.GetChild<HBoxContainer>(index);
-		row.GetChild<Label>(0).Text = name;
+		HBoxContainer row = citiesContainer.GetChild<HBoxContainer>(index);
+		row.GetChild<Button>(0).Text = name;
 		row.GetChild<Label>(1).Text = culture;
 		row.GetChild<Label>(2).Text = influence;
 		row.GetChild<Label>(3).Text = rating;
@@ -59,22 +68,44 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 		row.GetChild<Label>(5).Text = improvements;
 		row.GetChild<Label>(6).Text = "+";
 		row.GetChild<Label>(7).Text = wonders;
+		row.Visible = true;
 	}
 
-	string ICulturalView.Date { set => currentDate.Text = value; }
+	void ICulturalView.SetBuilding(int index, Building building, string name, string date, string culture, bool isWonder) {
+		HBoxContainer row = buildingsContainer.GetChild<HBoxContainer>(index);
+		row.GetChild<TextureRect>(0).Texture = TextureLoader.Load("building_icons.small", building, useCache: true);
+		VBoxContainer textLines = row.GetChild<VBoxContainer>(1);
+		LabelSettings settings = new() { FontSize = 11, FontColor = isWonder ? Colors.Firebrick : Colors.Olive};
+		textLines.GetChild<Label>(0).Text = $"{name} of {cityName.Text}";
+		textLines.GetChild<Label>(0).LabelSettings = settings;
+		textLines.GetChild<Label>(1).Text = $"Built in {date}";
+		textLines.GetChild(2).GetChild<Label>(1).Text = culture;
+		textLines.GetChild(2).GetChild<Label>(1).LabelSettings = settings;
+		row.Visible = true;
+	}
 
 	int ICulturalView.CityCount {
 		set {
-			while (container.GetChildCount() < value) {
-				container.AddChild(heading.Duplicate());
+			while (citiesContainer.GetChildCount() < value) {
+				int count = citiesContainer.GetChildCount();
+				Node newRow = citiesContainer.GetChild(0).Duplicate();
+				citiesContainer.AddChild(newRow);
+				newRow.GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(count);
 			}
-			while (container.GetChildCount() > value) {
-				HBoxContainer extra = container.GetChild<HBoxContainer>(value);
-				container.RemoveChild(extra);
-				extra.QueueFree();
+			for (int i = value; i < citiesContainer.GetChildCount(); i++) {
+				citiesContainer.GetChild<HBoxContainer>(i).Visible = false;
 			}
 		}
 	}
 
-	string ICulturalView.TotalCulture { set => totalCulture.Text = value; }
+	int ICulturalView.BuildingCount {
+		set {
+			while (buildingsContainer.GetChildCount() < value) {
+				buildingsContainer.AddChild(buildingsContainer.GetChild(0).Duplicate());
+			}
+			for (int i = value; i < buildingsContainer.GetChildCount(); i++) {
+				buildingsContainer.GetChild<HBoxContainer>(i).Visible = false;
+			}
+		}
+	}
 }
