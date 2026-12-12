@@ -78,6 +78,22 @@ public static class GamePaths {
 	public static string LogFilePath => Path.Combine(WritableDir, "log.txt");
 
 	public static string GameModesDir => Path.Combine(BaseDir, "Lua");
+
+	/// <summary>
+	/// Whether the game's own data files are where <see cref="BaseDir"/> says
+	/// they should be. Exports ship as a folder (the executable plus Assets/,
+	/// Text/ and Lua/), so a bare executable - for example an .app copied out
+	/// of the macOS zip on its own - has no ruleset to load.
+	/// </summary>
+	public static bool HasGameData {
+		get {
+			if (OS.HasFeature("editor")) {
+				return true;
+			}
+			return File.Exists(Path.Combine(GameModesDir, "civ3", "behaviors.lua"));
+		}
+	}
+
 	public static GameMode.Config basic = new("civ3");
 	public static GameMode.Config standalone = new("civ3", ["standalone"]);
 

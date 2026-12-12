@@ -27,7 +27,21 @@ public partial class GlobalSingleton : Node {
 	// setup screen, which is what actually kicks off the world generation.
 	public WorldCharacteristics WorldCharacteristics;
 
+	// Set when the game data folders (Lua/, Text/, Assets/) are missing, so
+	// _Ready can explain the problem instead of the constructor throwing.
+	private string missingDataMessage;
+
 	public GlobalSingleton() {
+		// Exports are meant to be run from a folder that also holds the game
+		// data. Loading without it throws out of this constructor, which leaves
+		// the managed object half initialized and can take the whole process
+		// down (the macOS .app is easy to copy out of its folder by mistake).
+		if (!GamePaths.HasGameData) {
+			missingDataMessage = $"OpenCiv3 could not find its game data.\n\nLooked in: {GamePaths.BaseDir}\n\n"
+				+ "Keep OpenCiv3.app in the same folder as the Assets, Text and Lua folders, then start it again.";
+			return;
+		}
+
 		// Resolve the settings file before anything reads or writes settings.
 		// We can't rely on the working directory to point at the game.
 		C7Settings.SettingsFilePath = GamePaths.SettingsFilePath;
@@ -37,6 +51,22 @@ public partial class GlobalSingleton : Node {
 		} else {
 			ActivateGameMode(GamePaths.basic);
 		}
+	}
+
+	public override void _Ready() {
+		if (missingDataMessage == null) {
+			return;
+		}
+
+		GD.PrintErr(missingDataMessage);
+
+		// macOS still uses NSAlert for OS.Alert under --headless, which cannot
+		// run without a real app event loop. Print and quit in that case.
+		if (DisplayServer.GetName() != "headless") {
+			OS.Alert(missingDataMessage, "OpenCiv3");
+		}
+
+		GetTree().Quit();
 	}
 
 	public void ResetLoadGameFields() {
