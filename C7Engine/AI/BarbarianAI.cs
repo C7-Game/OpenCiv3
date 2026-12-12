@@ -33,7 +33,7 @@ namespace C7Engine {
 
 			foreach (MapUnit unit in player.units.ToArray()) {
 				await strategy.PlayUnitTurn(player, unit);
-				player.tileKnowledge.AddTilesToKnown(unit.location);
+				player.tileKnowledge.AddTileToKnown(unit.location, recomputeActiveTiles: true);
 			}
 		}
 

@@ -29,7 +29,7 @@ public partial class MapUnit {
 
 	public void OnEnterTile(Tile tile) {
 		//Add to player knowledge of tiles
-		owner.tileKnowledge.AddTilesToKnown(tile);
+		owner.tileKnowledge.AddTileToKnown(tile, recomputeActiveTiles: true);
 
 		// Disperse barb camp
 		EngineStorage.ReadGameData((gameData) => {

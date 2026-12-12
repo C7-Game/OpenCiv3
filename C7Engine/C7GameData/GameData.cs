@@ -182,10 +182,6 @@ namespace C7GameData {
 		}
 
 		public void UpdateTileOwners() {
-			// We do this at the end of the method - we don't need to do this
-			// for each tile we add in the loop below.
-			bool recomputeActiveTiles = false;
-
 			foreach (City city in cities) {
 				if (city.residents.Count == 0) {
 					continue; // skip destroyed cities
@@ -198,12 +194,12 @@ namespace C7GameData {
 					// that conflict.
 					if (t.owningCity != null && ResolveTileOwnershipConflict(t.owningCity, city, t, out City winnerCity)) {
 						t.owningCity = winnerCity;
-						t.owningCity.owner.tileKnowledge.AddTilesToKnown(t, recomputeActiveTiles);
+						t.owningCity.owner.tileKnowledge.AddTileToKnown(t, recomputeActiveTiles: false);
 						continue;
 					}
 
 					t.owningCity = city;
-					t.owningCity.owner.tileKnowledge.AddTilesToKnown(t, recomputeActiveTiles);
+					t.owningCity.owner.tileKnowledge.AddTileToKnown(t, recomputeActiveTiles: false);
 				}
 			}
 
@@ -233,7 +229,7 @@ namespace C7GameData {
 				return;
 			}
 			t.owningCity = winnerCity;
-			winnerCity.owner.tileKnowledge.AddTilesToKnown(t);
+			winnerCity.owner.tileKnowledge.AddTileToKnown(t, recomputeActiveTiles: true);
 		}
 
 		public void UpdateTileOwnersOnCityDestruction(City city) {

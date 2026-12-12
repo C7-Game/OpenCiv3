@@ -99,9 +99,11 @@ namespace C7GameData.Save {
 				government = governments.Find(x => x.id == governmentId),
 				rules = rules,
 			};
-			foreach (TileLocation tile in tileKnowledge) {
-				player.tileKnowledge.AddTileToKnown(map.tileAt(tile.X, tile.Y));
+			foreach (TileLocation loc in tileKnowledge) {
+				var tile = map.tileAt(loc.X, loc.Y);
+				player.tileKnowledge.AddTileToKnown(tile, recomputeActiveTiles: false);
 			}
+			player.tileKnowledge.RecomputeActiveTiles();
 
 			player.tileKnowledge.FromSerializedImprovementsData(knownTerrainImprovements);
 

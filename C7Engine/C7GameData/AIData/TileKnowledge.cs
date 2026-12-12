@@ -25,7 +25,16 @@ namespace C7GameData {
 		// The set of tiles this player currently has explorers headed towards.
 		public HashSet<Tile> aiExplorationTargets = new();
 
-		public void AddTilesToKnown(Tile location, bool recomputeActiveTiles = true) {
+		public void AddTilesToKnown(IEnumerable<Tile> tiles, bool recomputeActiveTiles) {
+			foreach (Tile tile in tiles)
+				AddTileToKnown(tile, false);
+
+			if (recomputeActiveTiles) {
+				RecomputeActiveTiles();
+			}
+		}
+
+		public void AddTileToKnown(Tile location, bool recomputeActiveTiles) {
 			knownTiles.Add(location);
 			borderTiles.Remove(location);
 
@@ -83,10 +92,14 @@ namespace C7GameData {
 			return tiles;
 		}
 
+		public List<Tile> GetTilesVisibleToUnits(IEnumerable<Tile> unitTiles) {
+			return unitTiles.SelectMany(GetTilesVisibleToUnit).Distinct().ToList();
+		}
+
 		public List<Tile> GetTilesVisibleToUnit(Tile unitLocation) {
 			// TODO: Make visibility configurable in game rules
 			// Space for current tile, 8 inner ring tiles, 16 outer ring tiles
-			List<Tile> result = new(25);
+			HashSet<Tile> result = [];
 			result.Add(unitLocation);
 			int unitHeight = unitLocation.overlayTerrainType.height;
 
@@ -97,8 +110,8 @@ namespace C7GameData {
 			// TODO: currently this checks for any unit on the tile with radar, not if it's the player's
 			var anyRadarUnits = unitLocation.unitsOnTile.Any(u => u.unitType.hasRadar);
 			if (anyRadarUnits) {
-				result.AddRange(unitLocation.GetTilesWithinTileSquare(rules.RadarTileVisibility).Where(Tile.IsTileValid).ToList());
-				return result;
+				result.UnionWith(unitLocation.GetTilesWithinTileSquare(rules.RadarTileVisibility).Where(Tile.IsTileValid));
+				return [.. result];
 			}
 
 			foreach (var (innerTileDirection, innerRingNeighbor) in unitLocation.neighbors) {
@@ -170,25 +183,7 @@ namespace C7GameData {
 					}
 				}
 			}
-			return result;
-		}
-
-		// neighboring tiles should not be added when loading tile knowledge
-		// from a .sav file
-		internal bool AddTileToKnown(Tile unitLocation) {
-			bool added = knownTiles.Add(unitLocation);
-			borderTiles.Remove(unitLocation);
-
-			foreach (Tile border in unitLocation.neighbors.Values) {
-				if (border == Tile.NONE) {
-					continue;
-				}
-				if (!knownTiles.Contains(border)) {
-					borderTiles.Add(border);
-				}
-			}
-
-			return added;
+			return [.. result];
 		}
 
 		public bool isTileKnown(Tile t) {
@@ -263,4 +258,3 @@ namespace C7GameData {
 		}
 	}
 }
-

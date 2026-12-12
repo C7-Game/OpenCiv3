@@ -222,8 +222,9 @@ namespace C7GameData.Save {
 
 				// Backfill visibility.
 				foreach (MapUnit u in p.units) {
-					p.tileKnowledge.AddTilesToKnown(u.location);
+					p.tileKnowledge.AddTileToKnown(u.location, recomputeActiveTiles: false);
 				}
+				p.tileKnowledge.RecomputeActiveTiles();
 
 				// TODO: this may require more than one loop, because if all the
 				// citizens are happy it reduces wasted shields via we love the
