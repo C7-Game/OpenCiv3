@@ -1,3 +1,4 @@
+using C7.UIElements;
 using C7GameData;
 using Godot;
 
@@ -58,6 +59,8 @@ public class FogOfWarLayer : LooseLayer {
 	}
 
 	private bool IsTileCurrentlyActive(TileKnowledge tileKnowledge, Tile tile, LooseView looseView) {
+		if (CleanMapSettings.Enabled)
+			return true;
 		if (looseView.mapView.ViewMode == ViewMode.Game)
 			return tileKnowledge.isActiveTile(tile);
 		if (looseView.mapView.ViewMode == ViewMode.CityScreen) {
