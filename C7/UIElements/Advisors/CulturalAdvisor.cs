@@ -1,3 +1,5 @@
+using System;
+using C7.UIElements.MiniMap;
 using C7Engine;
 using C7Engine.GameAction;
 using C7GameData;
@@ -8,8 +10,11 @@ using Godot;
 public partial class CulturalAdvisor : Control, ICulturalView {
 
 	[Export] TextureRect background;
+	[Export] TextureRect miniMap;
 	[Export] VBoxContainer buildingsContainer;
 	[Export] Label cityName;
+	[Export] Line2D cityHorizontal;
+	[Export] Line2D cityVertical;
 	[Export] VBoxContainer citiesContainer;
 	[Export] Label currentDate;
 	[Export] Label totalCulture;
@@ -34,7 +39,7 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 
 		_advisorHead = AdvisorUtils.CreateAdvisorHead(background, AdvisorHead.Advisor.Culture);
 		_close = AdvisorUtils.CreateExitButton(background);
-		_close.Pressed += () => { this.GetParent<Advisors>().Hide(); };
+		_close.Pressed += () => { GetParent<Advisors>().Hide(); };
 		(_dialogBox, _dialogBoxLabel) = AdvisorUtils.CreateAdvisorDialogBox(background);
 
 		AdvisorUtils.CreateAdvisorTitle(background, background.Texture.GetWidth(), "CULTURAL ADVISOR");
@@ -43,8 +48,9 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	public void ShowAdvisor() {
 		Show();
 		EngineStorage.ReadGameData(gameData => {
-			Player player = gameData.GetFirstHumanPlayer();
+			miniMap.Texture = ImageTexture.CreateFromImage(MiniMapImage.Draw(gameData));
 
+			Player player = gameData.GetFirstHumanPlayer();
 			// TODO: Choose advisor head
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Culture, AdvisorHead.Mood.Happy, player.EraIndex());
 
@@ -56,9 +62,8 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 
 	string ICulturalView.Date { set => currentDate.Text = value; }
 	string ICulturalView.TotalCulture { set => totalCulture.Text = value; }
-	string ICulturalView.CityName { set => cityName.Text = value; }
 
-	void ICulturalView.SetCity(int index, string name, string culture, string influence, string rating, string improvements, string wonders) {
+	void ICulturalView.SetCityRow(int index, string name, string culture, string influence, string rating, string improvements, string wonders) {
 		HBoxContainer row = citiesContainer.GetChild<HBoxContainer>(index);
 		row.GetChild<Button>(0).Text = name;
 		row.GetChild<Label>(1).Text = culture;
@@ -71,11 +76,14 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 		row.Visible = true;
 	}
 
-	void ICulturalView.SetBuilding(int index, Building building, string name, string date, string culture, bool isWonder) {
+	void ICulturalView.SetBuildingRow(int index, Building building, string name, string date, string culture, bool isWonder) {
 		HBoxContainer row = buildingsContainer.GetChild<HBoxContainer>(index);
 		row.GetChild<TextureRect>(0).Texture = TextureLoader.Load("building_icons.small", building, useCache: true);
 		VBoxContainer textLines = row.GetChild<VBoxContainer>(1);
+
+		// (I couldn't figure out how to access the colors defined in the scene file, so they are duplicated here)
 		LabelSettings settings = new() { FontSize = 11, FontColor = isWonder ? Colors.Firebrick : Colors.Olive};
+
 		textLines.GetChild<Label>(0).Text = $"{name} of {cityName.Text}";
 		textLines.GetChild<Label>(0).LabelSettings = settings;
 		textLines.GetChild<Label>(1).Text = $"Built in {date}";
@@ -84,14 +92,31 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 		row.Visible = true;
 	}
 
+	void ICulturalView.SelectCity(string name, float cityXFactor, float cityYFactor) {
+		cityName.Text = name;
+
+		// calculate the position of the city in the minimap
+		float x = MathF.Round(cityXFactor * (miniMap.OffsetRight - miniMap.OffsetLeft + 1) + miniMap.OffsetLeft);
+		float y = MathF.Round(cityYFactor * (miniMap.OffsetBottom - miniMap.OffsetTop + 1) + miniMap.OffsetTop);
+
+		// position the 'cross hairs' over the city location
+		cityHorizontal.SetPointPosition(0, new Vector2(cityHorizontal.Points[0].X, y));
+		cityHorizontal.SetPointPosition(1, new Vector2(cityHorizontal.Points[1].X, y));
+		cityVertical.SetPointPosition(0, new Vector2(x, cityVertical.Points[0].Y));
+		cityVertical.SetPointPosition(1, new Vector2(x, cityVertical.Points[1].Y));
+	}
+
 	int ICulturalView.CityCount {
 		set {
+			// the first row is defined in the scene file, duplicate it for the additional rows needed
 			while (citiesContainer.GetChildCount() < value) {
 				int count = citiesContainer.GetChildCount();
 				Node newRow = citiesContainer.GetChild(0).Duplicate();
 				citiesContainer.AddChild(newRow);
 				newRow.GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(count);
 			}
+
+			// if there's too many rows, hide the extras
 			for (int i = value; i < citiesContainer.GetChildCount(); i++) {
 				citiesContainer.GetChild<HBoxContainer>(i).Visible = false;
 			}
@@ -100,9 +125,12 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 
 	int ICulturalView.BuildingCount {
 		set {
+			// the first row is defined in the scene file, duplicate it for the additional rows needed
 			while (buildingsContainer.GetChildCount() < value) {
 				buildingsContainer.AddChild(buildingsContainer.GetChild(0).Duplicate());
 			}
+
+			// if there's too many rows, hide the extras
 			for (int i = value; i < buildingsContainer.GetChildCount(); i++) {
 				buildingsContainer.GetChild<HBoxContainer>(i).Visible = false;
 			}

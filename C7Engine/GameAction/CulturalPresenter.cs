@@ -8,15 +8,16 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 
 	public void Show() {
 		view.Date = gameData.timeOptions.GetDisplayTime(gameData.turn);
-		List<City> cities = gameData.GetFirstHumanPlayer().cities;
+		Player player = gameData.GetFirstHumanPlayer();
+		List<City> cities = player.cities;
 		view.CityCount = cities.Count;
 		int totalCulture = 0;
 		for (int i = 0; i < cities.Count; i++) {
 			City city = cities[i];
 			int wonders = 0;
 			int improvements = 0;
-			//TODO: ignore obsolete?
-			foreach (Building building in city.GetBuildings().Select(cb => cb.building)) {
+			foreach (Building building in city.GetBuildings()
+					.Where(cb => !cb.building.IsObsolete(player)).Select(cb => cb.building)) {
 				if (building.IsGreatWonder() || building.isSmallWonder) {
 					wonders += building.culturePerTurn;
 				} else {
@@ -24,7 +25,7 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 				}
 			}
 			totalCulture += city.GetCulture();
-			view.SetCity(i, city.name, city.GetCulture().ToString(), city.GetBorderExpansionLevel().ToString(),
+			view.SetCityRow(i, city.name, city.GetCulture().ToString(), city.GetBorderExpansionLevel().ToString(),
 				(improvements + wonders).ToString(), improvements.ToString(), wonders.ToString());
 		}
 		view.TotalCulture = totalCulture.ToString();
@@ -32,14 +33,22 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 	}
 
 	public void ShowBuildings(int index) {
-		City city = gameData.GetFirstHumanPlayer().cities[index];
-		view.CityName = city.name;
-		//TODO: show obsolete or not?
-		List<CityBuilding> buildings = [..city.GetBuildings().Where(cb => cb.building.culturePerTurn > 0)];
+		Player player = gameData.GetFirstHumanPlayer();
+		City city = player.cities[index];
+
+		// the city location on the minimap has been scaled to the minimap size.
+		// calculate x and y factors based on the game map size, so the minimap location can be determined
+		// the city may span a block of pixels on the minimap, the +0.5 tries to hit the center of the pixel block
+		view.SelectCity(city.name,
+		 	(city.location.XCoordinate + 0.5f) / gameData.map.numTilesWide,
+			(city.location.YCoordinate + 0.5f) / gameData.map.numTilesTall);
+
+		List<CityBuilding> buildings = [..city.GetBuildings()
+				.Where(cb => cb.building.culturePerTurn > 0 && !cb.building.IsObsolete(player))];
 		view.BuildingCount = buildings.Count;
 		for (int i = 0; i < buildings.Count; i++) {
 			Building building = buildings[i].building;
-			view.SetBuilding(i, building, building.name,
+			view.SetBuildingRow(i, building, building.name,
 				gameData.timeOptions.GetDisplayTimeFromRaw(buildings[i].year), buildings[i].totalCulture.ToString(),
 				building.IsGreatWonder() || building.isSmallWonder);
 		}

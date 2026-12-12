@@ -12,22 +12,25 @@ font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_c1awi"]
 font_size = 14
-font_color = Color(0.50, 0.50, 0.0, 1)
+font_color = Color(0.5, 0.5, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_qlwba"]
 font_size = 14
-font_color = Color(0.70, 0.13, 0.13, 1)
+font_color = Color(0.7, 0.13, 0.13, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_small"]
 font_size = 11
 font_color = Color(0, 0, 0, 1)
 
-[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "buildingsContainer", "cityName", "citiesContainer", "currentDate", "totalCulture")]
+[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "miniMap", "buildingsContainer", "cityName", "cityHorizontal", "cityVertical", "citiesContainer", "currentDate", "totalCulture")]
 mouse_filter = 0
 script = ExtResource("1_c1awi")
 background = NodePath("Background")
+miniMap = NodePath("Background/MiniMap")
 buildingsContainer = NodePath("Background/BuildingsScroll/BuildingsVBoxContainer")
 cityName = NodePath("Background/CityName")
+cityHorizontal = NodePath("Background/CityHorizontal")
+cityVertical = NodePath("Background/CityVertical")
 citiesContainer = NodePath("Background/CitiesScroll/Cities")
 currentDate = NodePath("Background/CurrentDate")
 totalCulture = NodePath("Background/TotalCulture")
@@ -231,13 +234,29 @@ label_settings = SubResource("LabelSettings_small")
 
 [node name="BuildingCulture" type="HBoxContainer" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText"]
 layout_mode = 2
-label_settings = SubResource("LabelSettings_small")
 
 [node name="CultureHeading" type="Label" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText/BuildingCulture"]
-text = "Total Culture: "
 layout_mode = 2
+text = "Total Culture: "
 label_settings = SubResource("LabelSettings_small")
 
 [node name="Culture Value" type="Label" parent="Background/BuildingsScroll/BuildingsVBoxContainer/BuildingContainer/BuildingText/BuildingCulture"]
 layout_mode = 2
 label_settings = SubResource("LabelSettings_small")
+
+[node name="MiniMap" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 88.0
+offset_right = 379.0
+offset_bottom = 235.0
+
+[node name="CityHorizontal" type="Line2D" parent="Background"]
+points = PackedVector2Array(78, 150, 379, 150)
+width = 1.0
+default_color = Color(0.470588, 1, 1, 1)
+
+[node name="CityVertical" type="Line2D" parent="Background"]
+points = PackedVector2Array(230, 88, 230, 235)
+width = 1.0
+default_color = Color(0.470588, 1, 1, 1)
