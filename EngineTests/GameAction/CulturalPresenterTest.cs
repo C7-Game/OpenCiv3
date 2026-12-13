@@ -24,8 +24,8 @@ public class CulturalPresenterTest : ICulturalView {
 		Assert.Equal(2, CityCount);
 		Assert.Equal("132", TotalCulture);
 		Assert.Equal(2, cityData.Count);
-		Assert.Equal("Numero Un,123,3,0,0,0", cityData[0]);
-		Assert.Equal("Calgary,9,1,11,3,8", cityData[1]);
+		Assert.Equal("Numero Un,123,12.3,3,0,0,0", cityData[0]);
+		Assert.Equal("Calgary,9,90,1,11,3,8", cityData[1]);
 		Assert.Equal("Numero Un", cityName);
 		Assert.Equal(0, BuildingCount);
 		Assert.Empty(buildingData);
@@ -51,7 +51,7 @@ public class CulturalPresenterTest : ICulturalView {
 		gameData.GetFirstHumanPlayer().knownTechs.Add(obsoletingTech.id);
 		presenter.Show();
 		presenter.ShowBuildings(1);
-		Assert.Equal("Calgary,9,1,6,3,3", cityData[1]);
+		Assert.Equal("Calgary,9,90,1,6,3,3", cityData[1]);
 		Assert.Equal(3, BuildingCount);
 		Assert.Equal(3, buildingData.Count);
 		Assert.Equal("1,Library,3500 BC,123,False", buildingData[0]);
@@ -111,8 +111,8 @@ public class CulturalPresenterTest : ICulturalView {
 	public string TotalCulture { get; set; }
 	public int BuildingCount { get; set; }
 
-	void ICulturalView.SetCityRow(int index, string name, string culture, string influence, string rating, string improvements, string wonders) {
-		cityData[index] = $"{name},{culture},{influence},{rating},{improvements},{wonders}";
+	void ICulturalView.SetCityRow(int index, string name, string culture, float progressPercent, string influence, string rating, string improvements, string wonders) {
+		cityData[index] = $"{name},{culture},{progressPercent},{influence},{rating},{improvements},{wonders}";
 	}
 
 	void ICulturalView.SetBuildingRow(int index, Building building, string name, string date, string culture, bool isWonder) {

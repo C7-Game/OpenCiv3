@@ -55,7 +55,7 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Culture, AdvisorHead.Mood.Happy, player.EraIndex());
 
 			presenter = new CulturalPresenter(gameData, this);
-			citiesContainer.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(0);
+			citiesContainer.GetChild(0).GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(0);
 			presenter.Show();
 		});
 	}
@@ -63,8 +63,8 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	string ICulturalView.Date { set => currentDate.Text = value; }
 	string ICulturalView.TotalCulture { set => totalCulture.Text = value; }
 
-	void ICulturalView.SetCityRow(int index, string name, string culture, string influence, string rating, string improvements, string wonders) {
-		HBoxContainer row = citiesContainer.GetChild<HBoxContainer>(index);
+	void ICulturalView.SetCityRow(int index, string name, string culture, float percent, string influence, string rating, string improvements, string wonders) {
+		HBoxContainer row = citiesContainer.GetChild(index).GetChild<HBoxContainer>(0);
 		row.GetChild<Button>(0).Text = name;
 		row.GetChild<Label>(1).Text = culture;
 		row.GetChild<Label>(2).Text = influence;
@@ -73,6 +73,7 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 		row.GetChild<Label>(5).Text = improvements;
 		row.GetChild<Label>(6).Text = "+";
 		row.GetChild<Label>(7).Text = wonders;
+		citiesContainer.GetChild(index).GetChild<ProgressBar>(1).SetValueNoSignal(percent);
 		row.Visible = true;
 	}
 
@@ -113,12 +114,12 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 				int count = citiesContainer.GetChildCount();
 				Node newRow = citiesContainer.GetChild(0).Duplicate();
 				citiesContainer.AddChild(newRow);
-				newRow.GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(count);
+				newRow.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(count);
 			}
 
 			// if there's too many rows, hide the extras
 			for (int i = value; i < citiesContainer.GetChildCount(); i++) {
-				citiesContainer.GetChild<HBoxContainer>(i).Visible = false;
+				citiesContainer.GetChild<VBoxContainer>(i).Visible = false;
 			}
 		}
 	}

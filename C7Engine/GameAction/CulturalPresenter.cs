@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using C7GameData;
@@ -25,7 +26,8 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 				}
 			}
 			totalCulture += city.GetCulture();
-			view.SetCityRow(i, city.name, city.GetCulture().ToString(), city.GetBorderExpansionLevel().ToString(),
+			float progressPercent = city.GetCulture() * 100f / MathF.Pow(10f, city.GetBorderExpansionLevel());
+			view.SetCityRow(i, city.name, city.GetCulture().ToString(), progressPercent, city.GetBorderExpansionLevel().ToString(),
 				(improvements + wonders).ToString(), improvements.ToString(), wonders.ToString());
 		}
 		view.TotalCulture = totalCulture.ToString();

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://cla8cx1cxecu2"]
+[gd_scene load_steps=10 format=3 uid="uid://cla8cx1cxecu2"]
 
 [ext_resource type="Script" uid="uid://3ypsgev3rsg7" path="res://UIElements/Advisors/CulturalAdvisor.cs" id="1_c1awi"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_mght3"]
@@ -17,6 +17,17 @@ font_color = Color(0.5, 0.5, 0, 1)
 [sub_resource type="LabelSettings" id="LabelSettings_qlwba"]
 font_size = 14
 font_color = Color(0.7, 0.13, 0.13, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c1awi"]
+bg_color = Color(0.905882, 0.870588, 0.807843, 1)
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.687215, 0.687215, 0.687215, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qlwba"]
+bg_color = Color(0.839216, 0.745098, 0.576471, 1)
+border_width_top = 1
+border_color = Color(0.687215, 0.687215, 0.687215, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_small"]
 font_size = 11
@@ -81,57 +92,72 @@ label_settings = SubResource("LabelSettings_rrbi5")
 [node name="CitiesScroll" type="ScrollContainer" parent="Background"]
 layout_mode = 0
 offset_left = 114.0
-offset_top = 311.0
+offset_top = 315.0
 offset_right = 686.0
-offset_bottom = 673.0
+offset_bottom = 677.0
 
 [node name="Cities" type="VBoxContainer" parent="Background/CitiesScroll"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
-[node name="CityRow" type="HBoxContainer" parent="Background/CitiesScroll/Cities"]
+[node name="CityRow" type="VBoxContainer" parent="Background/CitiesScroll/Cities"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="CityText" type="HBoxContainer" parent="Background/CitiesScroll/Cities/CityRow"]
 layout_mode = 2
 
-[node name="CityButton" type="Button" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityButton" type="Button" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 alignment = 0
 text_overrun_behavior = 3
 
-[node name="CityCulture" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityCulture" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(55, 0)
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="CityInfluence" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityInfluence" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(87, 0)
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="CityRating" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityRating" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="CityEqual" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityEqual" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(15, 0)
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="CityImprovements" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityImprovements" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_c1awi")
 horizontal_alignment = 1
 
-[node name="CityPlus" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityPlus" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 
-[node name="CityWonder" type="Label" parent="Background/CitiesScroll/Cities/CityRow"]
+[node name="CityWonder" type="Label" parent="Background/CitiesScroll/Cities/CityRow/CityText"]
 custom_minimum_size = Vector2(62, 0)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_qlwba")
 horizontal_alignment = 1
+
+[node name="CityProgress" type="ProgressBar" parent="Background/CitiesScroll/Cities/CityRow"]
+custom_minimum_size = Vector2(100, 15)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_c1awi")
+theme_override_styles/fill = SubResource("StyleBoxFlat_qlwba")
+step = 1.0
+show_percentage = false
 
 [node name="Heading" type="HBoxContainer" parent="Background"]
 layout_mode = 0
