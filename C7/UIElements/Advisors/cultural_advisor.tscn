@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3 uid="uid://cla8cx1cxecu2"]
+[gd_scene load_steps=11 format=3 uid="uid://cla8cx1cxecu2"]
 
 [ext_resource type="Script" uid="uid://3ypsgev3rsg7" path="res://UIElements/Advisors/CulturalAdvisor.cs" id="1_c1awi"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_mght3"]
+[ext_resource type="PackedScene" uid="uid://b52xjcynvans8" path="res://UIElements/Advisors/nav_bar.tscn" id="3_qlwba"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_xqkur"]
 font_size = 14
@@ -33,7 +34,7 @@ border_color = Color(0.687215, 0.687215, 0.687215, 1)
 font_size = 11
 font_color = Color(0, 0, 0, 1)
 
-[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "miniMap", "buildingsContainer", "cityName", "cityHorizontal", "cityVertical", "citiesContainer", "currentDate", "totalCulture")]
+[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "miniMap", "buildingsContainer", "cityName", "cityHorizontal", "cityVertical", "citiesContainer", "currentDate", "totalCulture", "navBarButton")]
 mouse_filter = 0
 script = ExtResource("1_c1awi")
 background = NodePath("Background")
@@ -45,11 +46,12 @@ cityVertical = NodePath("Background/CityVertical")
 citiesContainer = NodePath("Background/CitiesScroll/Cities")
 currentDate = NodePath("Background/CurrentDate")
 totalCulture = NodePath("Background/TotalCulture")
+navBarButton = NodePath("Background/NavBar/CulturalButton")
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("1_mght3")
-metadata/_custom_type_script = "uid://doqipc4rnaotx"
+textureConfigKey = "advisors.culture.background"
 
 [node name="LabelTotalCulture" type="Label" parent="Background"]
 layout_mode = 0
@@ -286,3 +288,10 @@ default_color = Color(0.470588, 1, 1, 1)
 points = PackedVector2Array(230, 88, 230, 235)
 width = 1.0
 default_color = Color(0.470588, 1, 1, 1)
+
+[node name="NavBar" parent="Background" instance=ExtResource("3_qlwba")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 243.0
+offset_right = 61.0
+offset_bottom = 599.0

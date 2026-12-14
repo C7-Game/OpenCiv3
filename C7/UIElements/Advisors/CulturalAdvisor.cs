@@ -18,6 +18,7 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	[Export] VBoxContainer citiesContainer;
 	[Export] Label currentDate;
 	[Export] Label totalCulture;
+	[Export] TextureButton navBarButton;
 
 	private TextureButton _close;
 	private TextureRect _advisorHead;
@@ -35,18 +36,20 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	}
 
 	private void CreateUI() {
-		background.Texture = TextureLoader.Load("advisors.culture.background");
-
 		_advisorHead = AdvisorUtils.CreateAdvisorHead(background, AdvisorHead.Advisor.Culture);
 		_close = AdvisorUtils.CreateExitButton(background);
 		_close.Pressed += () => { GetParent<Advisors>().Hide(); };
 		(_dialogBox, _dialogBoxLabel) = AdvisorUtils.CreateAdvisorDialogBox(background);
-
 		AdvisorUtils.CreateAdvisorTitle(background, background.Texture.GetWidth(), "CULTURAL ADVISOR");
 	}
 
 	public void ShowAdvisor() {
 		Show();
+
+		// indicate that the cultural button on the nav bar is already selected
+		navBarButton.TextureNormal = navBarButton.TexturePressed;
+		navBarButton.Disabled = true;
+
 		EngineStorage.ReadGameData(gameData => {
 			miniMap.Texture = ImageTexture.CreateFromImage(MiniMapImage.Draw(gameData));
 
@@ -54,8 +57,10 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 			// TODO: Choose advisor head
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Culture, AdvisorHead.Mood.Happy, player.EraIndex());
 
-			presenter = new CulturalPresenter(gameData, this);
-			citiesContainer.GetChild(0).GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(0);
+			if (presenter is null) {
+				presenter = new CulturalPresenter(gameData, this);
+				citiesContainer.GetChild(0).GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(0);
+			}
 			presenter.Show();
 		});
 	}
