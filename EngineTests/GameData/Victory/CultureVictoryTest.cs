@@ -79,6 +79,7 @@ public class CultureVictoryTest {
 		VictoryStatus rivalWithBestCity = new() {
 			Player = new Player { civilization = new Civilization("City Civ") },
 			LargestCityCulture = 5000,
+			LargestCityName = "Athens",
 			TotalCulture = 6000,
 		};
 		VictoryStatus rivalWithMostCulture = new() {
@@ -90,9 +91,12 @@ public class CultureVictoryTest {
 		List<string[]> rows = new(victory.GenerateStatusRows(status, new List<VictoryStatus> { rivalWithBestCity, rivalWithMostCulture }));
 
 		Assert.Equal(2, rows.Count);
-		Assert.Contains("Antium", rows[0][2]);
-		Assert.Equal("City Civ", rows[0][4]);
+		Assert.Equal("One City", rows[0][0]);
+		Assert.Equal("Antium", rows[0][2]);
+		Assert.Equal("Athens (City Civ)", rows[0][4]);
 		Assert.Equal("5000", rows[0][5]);
+		Assert.Equal("Entire Civilization", rows[1][0]);
+		Assert.Equal("Entire civilization", rows[1][2]);
 		Assert.Equal("Empire Civ", rows[1][4]);
 		Assert.Equal("9000", rows[1][5]);
 		Assert.Contains("(2x)", rows[1][1]);
@@ -105,6 +109,7 @@ public class CultureVictoryTest {
 
 		List<string[]> rows = new(victory.GenerateStatusRows(status, new List<VictoryStatus>()));
 
+		Assert.Equal("None", rows[0][2]);
 		Assert.All(rows, row => Assert.Equal("", row[4]));
 		Assert.All(rows, row => Assert.Equal("", row[5]));
 		Assert.DoesNotContain("(2x)", rows[1][1]);

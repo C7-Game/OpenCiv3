@@ -14,7 +14,7 @@ public class CultureVictory : IVictory {
 		_requireDoubleLead = requireDoubleLead;
 	}
 
-	public string Header() => "Culture";
+	public string Header() => "Cultural";
 
 	public VictoryStatus Evaluate(Player player, GameData gameData) {
 		City largestCity = player.cities.OrderByDescending(c => c.GetCulture()).FirstOrDefault();
@@ -63,17 +63,18 @@ public class CultureVictory : IVictory {
 
 	private string[] OneCityPrint(VictoryStatus status, List<VictoryStatus> rivalStatuses) {
 		VictoryStatus topRival = rivalStatuses.OrderByDescending(r => r.LargestCityCulture).FirstOrDefault();
-		string rivalName = topRival?.Player?.civilization?.name ?? "";
+		string rivalCity = topRival?.LargestCityName ?? "";
+		string rivalCiv = topRival?.Player?.civilization?.name ?? "";
+		string rivalLabel = rivalCity.Length == 0 ? rivalCiv : $"{rivalCity} ({rivalCiv})";
 		int rivalCulture = topRival?.LargestCityCulture ?? 0;
-
-		string cityName = string.IsNullOrEmpty(status.LargestCityName) ? "Your best city" : $"Your best city ({status.LargestCityName})";
+		string cityName = string.IsNullOrEmpty(status.LargestCityName) ? "None" : status.LargestCityName;
 
 		return [
-			"Culture in one city:",
+			"One City",
 			$"{_oneCityCultureLimit}",
-			$"{cityName}:",
+			cityName,
 			$"{status.LargestCityCulture}",
-			rivalName,
+			rivalLabel,
 			rivalCulture == 0 ? "" : $"{rivalCulture}"
 		];
 	}
@@ -85,9 +86,9 @@ public class CultureVictory : IVictory {
 		string limit = _requireDoubleLead ? $"{_allCitiesCultureLimit} (2x)" : $"{_allCitiesCultureLimit}";
 
 		return [
-			"Culture across civilization:",
+			"Entire Civilization",
 			limit,
-			"Your total culture:",
+			"Entire civilization",
 			$"{status.TotalCulture}",
 			rivalName,
 			rivalCulture == 0 ? "" : $"{rivalCulture}"

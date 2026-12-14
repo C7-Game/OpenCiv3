@@ -68,7 +68,7 @@ public class CheckVictoryTest : IClassFixture<SaveGameFixture> {
 		Assert.True(gameData.gameOver);
 		Assert.Same(player, gameData.winner);
 		MsgVictory message = Assert.Single(VictoryMessages());
-		Assert.Equal("Culture", message.victory.Header());
+		Assert.Equal("Cultural", message.victory.Header());
 		Assert.Equal("city", message.detail);
 	}
 
