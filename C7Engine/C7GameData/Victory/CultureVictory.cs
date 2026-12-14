@@ -17,7 +17,8 @@ public class CultureVictory : IVictory {
 	public string Header() => "Culture";
 
 	public VictoryStatus Evaluate(Player player, GameData gameData) {
-		int largestCityCulture = player.cities.Count == 0 ? 0 : player.cities.Max(c => c.GetCulture());
+		City largestCity = player.cities.OrderByDescending(c => c.GetCulture()).FirstOrDefault();
+		int largestCityCulture = largestCity?.GetCulture() ?? 0;
 		int totalCulture = player.cities.Sum(c => c.GetCulture());
 		int topRivalCulture = gameData.GetRivals(player)
 			.Select(rival => rival.cities.Sum(c => c.GetCulture()))
@@ -27,6 +28,7 @@ public class CultureVictory : IVictory {
 		return new VictoryStatus {
 			Player = player,
 			LargestCityCulture = largestCityCulture,
+			LargestCityName = largestCity?.name ?? "",
 			TotalCulture = totalCulture,
 			TopRivalCulture = topRivalCulture,
 		};
@@ -64,10 +66,12 @@ public class CultureVictory : IVictory {
 		string rivalName = topRival?.Player?.civilization?.name ?? "";
 		int rivalCulture = topRival?.LargestCityCulture ?? 0;
 
+		string cityName = string.IsNullOrEmpty(status.LargestCityName) ? "Your best city" : $"Your best city ({status.LargestCityName})";
+
 		return [
 			"Culture in one city:",
 			$"{_oneCityCultureLimit}",
-			"Your best city:",
+			$"{cityName}:",
 			$"{status.LargestCityCulture}",
 			rivalName,
 			rivalCulture == 0 ? "" : $"{rivalCulture}"

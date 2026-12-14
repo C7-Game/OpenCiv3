@@ -54,8 +54,8 @@ public class CultureVictoryTest {
 		Player weakRival = new() { civilization = new Civilization("Greece") };
 		Player strongRival = new() { civilization = new Civilization("Egypt") };
 
-		MakeCity(player, 25000);
-		MakeCity(player, 30000);
+		MakeCity(player, 25000, "Roma");
+		MakeCity(player, 30000, "Antium");
 		MakeCity(weakRival, 10000);
 		MakeCity(strongRival, 40000);
 		MakeCity(strongRival, 20000);
@@ -67,6 +67,7 @@ public class CultureVictoryTest {
 		VictoryStatus status = victory.Evaluate(player, gameData);
 
 		Assert.Equal(30000, status.LargestCityCulture);
+		Assert.Equal("Antium", status.LargestCityName);
 		Assert.Equal(55000, status.TotalCulture);
 		Assert.Equal(60000, status.TopRivalCulture);
 	}
@@ -74,7 +75,7 @@ public class CultureVictoryTest {
 	[Fact]
 	public void GenerateStatusRows_ShowsTopRivalPerRow() {
 		CultureVictory victory = new(OneCityLimit, AllCitiesLimit, true);
-		VictoryStatus status = new() { LargestCityCulture = 1000, TotalCulture = 2000 };
+		VictoryStatus status = new() { LargestCityCulture = 1000, LargestCityName = "Antium", TotalCulture = 2000 };
 		VictoryStatus rivalWithBestCity = new() {
 			Player = new Player { civilization = new Civilization("City Civ") },
 			LargestCityCulture = 5000,
@@ -89,6 +90,7 @@ public class CultureVictoryTest {
 		List<string[]> rows = new(victory.GenerateStatusRows(status, new List<VictoryStatus> { rivalWithBestCity, rivalWithMostCulture }));
 
 		Assert.Equal(2, rows.Count);
+		Assert.Contains("Antium", rows[0][2]);
 		Assert.Equal("City Civ", rows[0][4]);
 		Assert.Equal("5000", rows[0][5]);
 		Assert.Equal("Empire Civ", rows[1][4]);
@@ -134,8 +136,8 @@ public class CultureVictoryTest {
 		Assert.Equal(expectedAllCities, allCities);
 	}
 
-	private static City MakeCity(Player owner, int culture) {
-		City city = new(Tile.NONE, owner, owner.civilization.name, ID.None("city"));
+	private static City MakeCity(Player owner, int culture, string name = null) {
+		City city = new(Tile.NONE, owner, name ?? owner.civilization.name, ID.None("city"));
 		city.perPlayerCulture[owner] = culture;
 		owner.cities.Add(city);
 		return city;
