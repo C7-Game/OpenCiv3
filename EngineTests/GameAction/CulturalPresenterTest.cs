@@ -35,7 +35,7 @@ public class CulturalPresenterTest : ICulturalView {
 	public void BuildingDataAreDisplayed() {
 		MakeWorld();
 		presenter.Show();
-		presenter.ShowBuildings(1);
+		presenter.SelectCity(1);
 		Assert.Equal("Calgary", cityName);
 		Assert.Equal(4, BuildingCount);
 		Assert.Equal(4, buildingData.Count);
@@ -50,7 +50,7 @@ public class CulturalPresenterTest : ICulturalView {
 		MakeWorld();
 		gameData.GetFirstHumanPlayer().knownTechs.Add(obsoletingTech.id);
 		presenter.Show();
-		presenter.ShowBuildings(1);
+		presenter.SelectCity(1);
 		Assert.Equal("Calgary,9,90,1,6,3,3", cityData[1]);
 		Assert.Equal(3, BuildingCount);
 		Assert.Equal(3, buildingData.Count);
@@ -63,10 +63,36 @@ public class CulturalPresenterTest : ICulturalView {
 	public void CityMapFactorsAreCalculated() {
 		MakeWorld();
 		presenter.Show();
-		presenter.ShowBuildings(1);
+		presenter.SelectCity(1);
 		Assert.Equal("Calgary", cityName);
 		Assert.Equal(0.205f, cityX, 3);
 		Assert.Equal(0.105f, cityY, 3);
+	}
+
+	[Fact]
+	public void SelectionOfSelectedCityShowsCityScreen() {
+		MakeWorld();
+		presenter.Show();
+		presenter.SelectCity(1);
+		presenter.SelectCity(1);
+		Assert.Equal("Calgary", ShowCity.name);
+	}
+
+	[Fact]
+	public void SelectionOfUnselectedCityDoesNotShowCityScreen() {
+		MakeWorld();
+		presenter.Show();
+		presenter.SelectCity(1);
+		presenter.SelectCity(0);
+		Assert.Null(ShowCity);
+	}
+
+	[Fact]
+	public void ReopenAdvisorDoesNotShowCityScreen() {
+		MakeWorld();
+		presenter.Show();
+		presenter.Show();
+		Assert.Null(ShowCity);
 	}
 
 	private void MakeWorld() {
@@ -110,6 +136,7 @@ public class CulturalPresenterTest : ICulturalView {
 	public int CityCount { get; set; }
 	public string TotalCulture { get; set; }
 	public int BuildingCount { get; set; }
+	public City ShowCity { get; set; }
 
 	void ICulturalView.SetCityRow(int index, string name, string culture, float progressPercent, string influence, string rating, string improvements, string wonders) {
 		cityData[index] = $"{name},{culture},{progressPercent},{influence},{rating},{improvements},{wonders}";

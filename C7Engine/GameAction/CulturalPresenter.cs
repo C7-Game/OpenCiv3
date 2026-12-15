@@ -31,30 +31,44 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 				(improvements + wonders).ToString(), improvements.ToString(), wonders.ToString());
 		}
 		view.TotalCulture = totalCulture.ToString();
-		if (cities.Count > 0) ShowBuildings(0);
+
+		selectedIndex = -1;
+		if (cities.Count > 0) SelectCity(0);
 	}
 
-	public void ShowBuildings(int index) {
+	public void SelectCity(int index) {
 		Player player = gameData.GetFirstHumanPlayer();
 		City city = player.cities[index];
 
-		// the city location on the minimap has been scaled to the minimap size.
-		// calculate x and y factors based on the game map size, so the minimap location can be determined
-		// the city may span a block of pixels on the minimap, the +0.5 tries to hit the center of the pixel block
-		view.SelectCity(city.name,
-		 	(city.location.XCoordinate + 0.5f) / gameData.map.numTilesWide,
-			(city.location.YCoordinate + 0.5f) / gameData.map.numTilesTall);
+		if (index == selectedIndex) {
+			// if already selected, show the city screen
+			selectedIndex = -1;
+			view.ShowCity = city;
 
-		List<CityBuilding> buildings = [..city.GetBuildings()
+		} else {
+			// otherwise, update the view with the newly selected city
+			selectedIndex = index;
+
+			// the city location on the minimap has been scaled to the minimap size.
+			// calculate x and y factors based on the game map size, so the minimap location can be determined
+			// the city may span a block of pixels on the minimap, the +0.5 tries to hit the center of the pixel block
+			view.SelectCity(city.name,
+				 (city.location.XCoordinate + 0.5f) / gameData.map.numTilesWide,
+				(city.location.YCoordinate + 0.5f) / gameData.map.numTilesTall);
+
+			List<CityBuilding> buildings = [..city.GetBuildings()
 				.Where(cb => cb.building.culturePerTurn > 0 && !cb.building.IsObsolete(player))];
-		view.BuildingCount = buildings.Count;
-		for (int i = 0; i < buildings.Count; i++) {
-			Building building = buildings[i].building;
-			view.SetBuildingRow(i, building, building.name,
-				gameData.timeOptions.GetDisplayTimeFromRaw(buildings[i].year), buildings[i].totalCulture.ToString(),
-				building.IsGreatWonder() || building.isSmallWonder);
+			view.BuildingCount = buildings.Count;
+			for (int i = 0; i < buildings.Count; i++) {
+				Building building = buildings[i].building;
+				view.SetBuildingRow(i, building, building.name,
+					gameData.timeOptions.GetDisplayTimeFromRaw(buildings[i].year), buildings[i].totalCulture.ToString(),
+					building.IsGreatWonder() || building.isSmallWonder);
+			}
 		}
 	}
+
+	int selectedIndex = -1;
 
 	readonly GameData gameData = gameData;
 	readonly ICulturalView view = view;

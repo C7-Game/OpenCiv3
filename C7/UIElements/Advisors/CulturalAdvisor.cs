@@ -20,6 +20,8 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	[Export] Label totalCulture;
 	[Export] TextureButton navBarButton;
 
+	[Signal] public delegate void ShowCityScreenEventHandler();
+
 	private TextureButton _close;
 	private TextureRect _advisorHead;
 	private TextureButton _dialogBox;
@@ -59,10 +61,17 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 
 			if (presenter is null) {
 				presenter = new CulturalPresenter(gameData, this);
-				citiesContainer.GetChild(0).GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(0);
+				citiesContainer.GetChild(0).GetChild(0).GetChild<Button>(0).Pressed += () => presenter.SelectCity(0);
 			}
 			presenter.Show();
 		});
+	}
+
+	City ICulturalView.ShowCity {
+		set {
+			GetParent<Advisors>().Hide();
+			EmitSignal(SignalName.ShowCityScreen, new ParameterWrapper<City>(value));
+		}
 	}
 
 	string ICulturalView.Date { set => currentDate.Text = value; }
@@ -70,6 +79,10 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 
 	void ICulturalView.SetCityRow(int index, string name, string culture, float percent, string influence, string rating, string improvements, string wonders) {
 		HBoxContainer row = citiesContainer.GetChild(index).GetChild<HBoxContainer>(0);
+
+		// set focus on the first city
+		if (index == 0) row.GetChild<Button>(0).GrabFocus();
+
 		row.GetChild<Button>(0).Text = name;
 		row.GetChild<Label>(1).Text = culture;
 		row.GetChild<Label>(2).Text = influence;
@@ -119,7 +132,7 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 				int count = citiesContainer.GetChildCount();
 				Node newRow = citiesContainer.GetChild(0).Duplicate();
 				citiesContainer.AddChild(newRow);
-				newRow.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.ShowBuildings(count);
+				newRow.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.SelectCity(count);
 			}
 
 			// if there's too many rows, hide the extras

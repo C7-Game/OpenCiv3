@@ -368,6 +368,7 @@ visible = false
 [connection signal="GameInitialized" from="." to="CanvasLayer/Control/UnitButtons" method="SetUpControlButtons"]
 [connection signal="InteractivePopUp" from="." to="." method="ShowInteractivePopUp"]
 [connection signal="ShowCityScreen" from="." to="CanvasLayer/CityScreen" method="OnShowCityScreen"]
+[connection signal="ShowCityScreen" from="CanvasLayer/Advisor/CulturalAdvisor" to="CanvasLayer/CityScreen" method="OnShowCityScreen"]
 [connection signal="ShowGameView" from="." to="CanvasLayer/Advisor" method="OnShowGameView"]
 [connection signal="ShowGameView" from="." to="CanvasLayer/GameViews" method="OnShowGameView"]
 [connection signal="ShowSpecificAdvisor" from="." to="CanvasLayer/Advisor" method="OnShowSpecificAdvisor"]
