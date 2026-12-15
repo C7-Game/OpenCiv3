@@ -1,6 +1,7 @@
 -- Base paths
 local ROOT = "Art/"
 local ADVISORS = "Art/Advisors/"
+local ADVISORS_SMALL = "Art/SmallHeads/advisor_tab.pcx"
 
 local BUTTONS = "Art/buttonsFINAL.pcx"
 local CHECKBOXES = "Art/3checkboxes-USE.pcx"
@@ -146,6 +147,110 @@ textures.advisors = {
   },
   culture = {
     background = ADVISORS .. "culture.pcx",
+  },
+  navbar = {
+    domestic = {
+      normal = {
+        path = ADVISORS_SMALL,
+        crop_region = {1, 1, 56, 56},
+        shadows = false
+      },
+      hover = {
+        path = ADVISORS_SMALL,
+        crop_region = {57, 1, 56, 56},
+        shadows = false
+      },
+      pressed = {
+        path = ADVISORS_SMALL,
+        crop_region = {113, 1, 56, 56},
+        shadows = false
+      }
+    },
+    trade = {
+      normal = {
+        path = ADVISORS_SMALL,
+        crop_region = {1, 57, 56, 56},
+        shadows = false
+      },
+      hover = {
+        path = ADVISORS_SMALL,
+        crop_region = {57, 57, 56, 56},
+        shadows = false
+      },
+      pressed = {
+        path = ADVISORS_SMALL,
+        crop_region = {113, 57, 56, 56},
+        shadows = false
+      }
+    },
+    military = {
+      normal = {
+        path = ADVISORS_SMALL,
+        crop_region = {1, 113, 56, 56},
+        shadows = false
+      },
+      hover = {
+        path = ADVISORS_SMALL,
+        crop_region = {57, 113, 56, 56},
+        shadows = false
+      },
+      pressed = {
+        path = ADVISORS_SMALL,
+        crop_region = {113, 113, 56, 56},
+        shadows = false
+      }
+    },
+    foreign = {
+      normal = {
+        path = ADVISORS_SMALL,
+        crop_region = {1, 169, 56, 56},
+        shadows = false
+      },
+      hover = {
+        path = ADVISORS_SMALL,
+        crop_region = {57, 169, 56, 56},
+        shadows = false
+      },
+      pressed = {
+        path = ADVISORS_SMALL,
+        crop_region = {113, 169, 56, 56},
+        shadows = false
+      }
+    },
+    cultural = {
+      normal = {
+        path = ADVISORS_SMALL,
+        crop_region = {1, 225, 56, 56},
+        shadows = false
+      },
+      hover = {
+        path = ADVISORS_SMALL,
+        crop_region = {57, 225, 56, 56},
+        shadows = false
+      },
+      pressed = {
+        path = ADVISORS_SMALL,
+        crop_region = {113, 225, 56, 56},
+        shadows = false
+      }
+    },
+    science = {
+      normal = {
+        path = ADVISORS_SMALL,
+        crop_region = {1, 281, 56, 56},
+        shadows = false
+      },
+      hover = {
+        path = ADVISORS_SMALL,
+        crop_region = {57, 281, 56, 56},
+        shadows = false
+      },
+      pressed = {
+        path = ADVISORS_SMALL,
+        crop_region = {113, 281, 56, 56},
+        shadows = false
+      }
+    }
   }
 }
 
