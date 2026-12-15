@@ -13,6 +13,7 @@ namespace C7GameData.Save {
 		public TileLocation currentLocation;
 		public List<TileLocation> path;
 		public int hitPointsRemaining;
+		public int defensiveBombardsRemaining;
 		public float movePointsRemaining;
 		public string action; // "fortified"
 		public TileDirection facingDirection = TileDirection.SOUTHEAST;
@@ -42,6 +43,7 @@ namespace C7GameData.Save {
 				path = unit.path.path.ToList().ConvertAll(tile => new TileLocation(tile));
 			}
 			hitPointsRemaining = unit.hitPointsRemaining;
+			defensiveBombardsRemaining = unit.defensiveBombardsRemaining;
 			action = unit.isFortified ? "fortified" : "";
 			isAutomated = unit.isAutomated;
 			facingDirection = unit.facingDirection;
@@ -61,8 +63,9 @@ namespace C7GameData.Save {
 				owner = players.Find(player => player.id == owner),
 				location = map.tileAt(currentLocation.X, currentLocation.Y),
 				loadedOnUnitId = loadedOnUnitId,
-				previousLocation = currentLocation.X == - 1 ? Tile.NONE : map.tileAt(previousLocation.X, previousLocation.Y),
+				previousLocation = previousLocation is { X: -1, Y: -1 } ? Tile.NONE : map.tileAt(previousLocation.X, previousLocation.Y),
 				hitPointsRemaining = hitPointsRemaining,
+				defensiveBombardsRemaining = defensiveBombardsRemaining,
 				movementPoints = new MovementPoints(),
 				isFortified = action == "fortified",
 				isAutomated = isAutomated,
@@ -70,6 +73,15 @@ namespace C7GameData.Save {
 				WorkerProgressTowardsJob = WorkerProgressTowardsJob,
 				WorkerJob = WorkerJob == null ? null:terraforms.Find(tf => tf.Id == WorkerJob)
 			};
+			if (path?.Count > 0) {
+				Queue<Tile> steps = new(path.Count);
+				Tile destination = Tile.NONE;
+				foreach (TileLocation step in path) {
+					destination = map.tileAt(step.X, step.Y);
+					steps.Enqueue(destination);
+				}
+				unit.path = new TilePath(destination, steps);
+			}
 			unit.location.unitsOnTile.Add(unit);
 			unit.movementPoints.reset(movePointsRemaining);
 			unit.name = string.IsNullOrEmpty(name) ? unit.unitType.name : name;
