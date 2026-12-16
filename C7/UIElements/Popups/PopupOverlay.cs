@@ -88,6 +88,16 @@ public partial class PopupOverlay : HBoxContainer {
 		}
 	}
 
+	public void OpenCodex(string key = null) {
+		if (currentChild is CodexPopup codex) {
+			if (!string.IsNullOrWhiteSpace(key)) {
+				codex.NavigateToKey(key);
+			}
+			return;
+		}
+		ShowPopup(new CodexPopup(key), PopupCategory.Info);
+	}
+
 	public void ShowBlank() {
 		ShowChild(new Control());
 	}
