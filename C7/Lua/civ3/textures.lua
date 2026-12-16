@@ -1,6 +1,7 @@
 -- Base paths
 local ROOT = "Art/"
 local ADVISORS = "Art/Advisors/"
+local ADVISORS_SMALL = "Art/SmallHeads/advisor_tab.pcx"
 
 local BUTTONS = "Art/buttonsFINAL.pcx"
 local CHECKBOXES = "Art/3checkboxes-USE.pcx"
@@ -29,6 +30,26 @@ local CODEX = "Art/Civilopedia/"
 local CODEX_ARROWS = CODEX .. "civilo_Up_Next_Back_ARROWS.pcx"
 local CODEX_BACK = CODEX .. "fwdBackarrows.pcx"
 local CODEX_DESCRIPTION = CODEX .. "descbox.pcx"
+
+local function navbar_button(y)
+  local button = {}
+  button.normal = {
+    path = ADVISORS_SMALL,
+    crop_region = {1, y, 56, 56},
+    shadows = false
+  }
+  button.hover = {
+    path = ADVISORS_SMALL,
+    crop_region = {57, y, 56, 56},
+    shadows = false
+  }
+  button.pressed = {
+    path = ADVISORS_SMALL,
+    crop_region = {113, y, 56, 56},
+    shadows = false
+  }
+  return button
+end
 
 -- Texture definitions
 local textures = {}
@@ -142,10 +163,28 @@ textures.advisors = {
         path = ADVISORS .. "foreignTAB.pcx",
         crop_region = { 449, 1, 223, 236 },
       }
+    },
+    testhead = {
+      path = ADVISORS .. "XE_all.pcx",
+      transparent_color_indexes = { 255 },
+      shadows = false,
+      crop_region = { 1, 1, 114, 114 }
+    },
+    testhighlight = {
+      path = ADVISORS .. "leader_highlight.pcx",
+      crop_region = { 1, 1, 126, 126 }
     }
   },
   culture = {
     background = ADVISORS .. "culture.pcx",
+  },
+  navbar = {
+    domestic = navbar_button(1),
+    trade = navbar_button(57),
+    military = navbar_button(113),
+    foreign = navbar_button(169),
+    cultural = navbar_button(225),
+    science = navbar_button(281),
   }
 }
 

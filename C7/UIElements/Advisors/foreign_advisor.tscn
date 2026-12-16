@@ -1,13 +1,41 @@
-[gd_scene load_steps=3 format=3 uid="uid://balpdexsjgl0b"]
+[gd_scene load_steps=4 format=3 uid="uid://balpdexsjgl0b"]
 
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_1v6yt"]
 [ext_resource type="Script" uid="uid://bf2a0oynkd2b2" path="res://UIElements/Advisors/ForeignAdvisor.cs" id="1_wq635"]
+[ext_resource type="PackedScene" uid="uid://b52xjcynvans8" path="res://UIElements/Advisors/nav_bar.tscn" id="3_pxkvo"]
 
-[node name="ForeignAdvisor" type="CenterContainer" node_paths=PackedStringArray("background")]
+[node name="ForeignAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "navBarButton")]
+mouse_filter = 0
 script = ExtResource("1_wq635")
-background = NodePath("ForeingAdvisorBG")
+background = NodePath("Background")
+navBarButton = NodePath("Background/NavBar/ForeignButton")
 
-[node name="ForeingAdvisorBG" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("1_1v6yt")
-metadata/_custom_type_script = "uid://doqipc4rnaotx"
+textureConfigKey = "advisors.foreign.background"
+
+[node name="TestHighlight" type="TextureRect" parent="Background"]
+layout_mode = 0
+offset_left = 394.0
+offset_top = 94.0
+offset_right = 520.0
+offset_bottom = 220.0
+script = ExtResource("1_1v6yt")
+textureConfigKey = "advisors.foreign.testhighlight"
+
+[node name="TestHead" type="TextureRect" parent="Background/TestHighlight"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 120.0
+offset_bottom = 120.0
+script = ExtResource("1_1v6yt")
+textureConfigKey = "advisors.foreign.testhead"
+
+[node name="NavBar" parent="Background" instance=ExtResource("3_pxkvo")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 243.0
+offset_right = 61.0
+offset_bottom = 599.0

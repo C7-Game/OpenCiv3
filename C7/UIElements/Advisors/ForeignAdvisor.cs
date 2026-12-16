@@ -8,7 +8,8 @@ using Vector2 = Godot.Vector2;
 [Tool]
 public partial class ForeignAdvisor : Control {
 
-	[Export] public TextureRect background;
+	[Export] TextureRect background;
+	[Export] TextureButton navBarButton;
 
 	private TextureRect treaties = new();
 	private TextureButton treatiesButton = new();
@@ -31,8 +32,6 @@ public partial class ForeignAdvisor : Control {
 	}
 
 	private void CreateUI() {
-		background.Texture = TextureLoader.Load("advisors.foreign.background");
-
 		_advisorHead = AdvisorUtils.CreateAdvisorHead(background, AdvisorHead.Advisor.Foreign);
 		_close = AdvisorUtils.CreateExitButton(background);
 		_close.Pressed += () => { this.GetParent<Advisors>().Hide(); };
@@ -86,6 +85,10 @@ public partial class ForeignAdvisor : Control {
 
 	public void ShowAdvisor() {
 		Show();
+
+		// indicate that the foreign button on the nav bar is already selected
+		navBarButton.TextureNormal = navBarButton.TexturePressed;
+		navBarButton.Disabled = true;
 
 		EngineStorage.ReadGameData((GameData gameData) => {
 			Player player = gameData.GetFirstHumanPlayer();

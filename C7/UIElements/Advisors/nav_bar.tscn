@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3 uid="uid://b52xjcynvans8"]
+
+[ext_resource type="Script" uid="uid://b6q3qmj70670n" path="res://UIElements/Advisors/NavBar.cs" id="1_vlmeq"]
+[ext_resource type="Script" uid="uid://dcrdcjop64t6t" path="res://UIElements/Civ3TextureButton.cs" id="10_kfx1i"]
+
+[node name="NavBar" type="VBoxContainer"]
+script = ExtResource("1_vlmeq")
+
+[node name="DomesticButton" type="TextureButton" parent="."]
+layout_mode = 2
+tooltip_text = "Domestic Advisor"
+script = ExtResource("10_kfx1i")
+textureConfigKey = "advisors.navbar.domestic"
+
+[node name="TradeButton" type="TextureButton" parent="."]
+layout_mode = 2
+tooltip_text = "Trade Advisor"
+script = ExtResource("10_kfx1i")
+textureConfigKey = "advisors.navbar.trade"
+
+[node name="MilitaryButton" type="TextureButton" parent="."]
+layout_mode = 2
+tooltip_text = "Military Advisor"
+script = ExtResource("10_kfx1i")
+textureConfigKey = "advisors.navbar.military"
+
+[node name="ForeignButton" type="TextureButton" parent="."]
+layout_mode = 2
+tooltip_text = "Foreign Advisor"
+script = ExtResource("10_kfx1i")
+textureConfigKey = "advisors.navbar.foreign"
+
+[node name="CulturalButton" type="TextureButton" parent="."]
+layout_mode = 2
+tooltip_text = "Cultural Advisor"
+script = ExtResource("10_kfx1i")
+textureConfigKey = "advisors.navbar.cultural"
+
+[node name="ScienceButton" type="TextureButton" parent="."]
+layout_mode = 2
+tooltip_text = "Science Advisor"
+script = ExtResource("10_kfx1i")
+textureConfigKey = "advisors.navbar.science"
