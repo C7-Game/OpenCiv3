@@ -273,12 +273,8 @@ public static class CodexCatalog {
 				continue;
 			}
 
-			// Terrain types do not carry a civilopedia key, so these render as
-			// generated stats only.
-			CodexArticle article = new() {
-				Key = null,
-				Name = terrain.DisplayName,
-			};
+			string key = TerrainCodexKey(terrain);
+			CodexArticle article = NewArticle(gameData, key, terrain.DisplayName);
 
 			article.StatLines.Add($"Food: {terrain.baseFoodProduction}");
 			article.StatLines.Add($"Shields: {terrain.baseShieldProduction}");
@@ -291,6 +287,13 @@ public static class CodexCatalog {
 			articles.Add(article);
 		}
 		return articles;
+	}
+
+	private static string TerrainCodexKey(TerrainType terrain) {
+		if (string.IsNullOrEmpty(terrain.DisplayName)) {
+			return null;
+		}
+		return "TERR_" + terrain.DisplayName.Replace(' ', '_');
 	}
 
 	private static List<CodexArticle> BuildResources(GameData gameData) {
