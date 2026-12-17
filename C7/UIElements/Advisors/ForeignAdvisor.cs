@@ -91,6 +91,7 @@ public partial class ForeignAdvisor : Control {
 			Player player = gameData.GetFirstHumanPlayer();
 
 			// TODO: Choose advisor head
+			// TODO: Add Civilopedia/Codex links for leaderheads/civilizations when this screen is implemented.
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Foreign, AdvisorHead.Mood.Happy, player.EraIndex());
 		});
 	}

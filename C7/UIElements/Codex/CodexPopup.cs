@@ -146,6 +146,9 @@ public partial class CodexPopup : Popup {
 			return;
 		}
 		Navigate(new Page(PageKind.Main, null, null, false));
+		if (!string.IsNullOrWhiteSpace(initialKey)) {
+			ShowBrokenLinkNotice();
+		}
 	}
 
 	private void CreateChrome() {
@@ -798,11 +801,8 @@ public partial class CodexPopup : Popup {
 		return false;
 	}
 
-	private void ShowBrokenLinkNotice() {
+	public void ShowBrokenLinkNotice() {
 		// Keep Codex open and in place; show a brief local notice.
-		if (articleLabel == null || !IsInstanceValid(articleLabel)) {
-			return;
-		}
 		PanelContainer panel = new() { MouseFilter = MouseFilterEnum.Ignore };
 		StyleBoxFlat style = new() {
 			BgColor = new Color(0.98f, 0.96f, 0.86f, 0.98f),
