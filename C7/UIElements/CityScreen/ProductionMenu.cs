@@ -30,6 +30,7 @@ public partial class ProductionMenu : Civ3TextureRect {
 			tree = null;
 		}
 		tree = new();
+		tree.AllowRmbSelect = true;
 
 		// Set up the tree of items. We use a tree so we get a scroll bar and
 		// other niceties.
@@ -66,6 +67,25 @@ public partial class ProductionMenu : Civ3TextureRect {
 			TreeItem ti = tree.GetSelected();
 			ti.Deselect(0);
 			chooseProduction(itemMapping[ti]);
+		};
+
+		tree.ItemMouseSelected += (Vector2 mousePos, long mouseButtonIndex) => {
+			if (mouseButtonIndex != 2) {
+				return;
+			}
+			TreeItem item = tree.GetSelected();
+			item?.Deselect(0);
+			if (item == null || !itemMapping.TryGetValue(item, out IProducible producible)) {
+				return;
+			}
+			string key = producible switch {
+				UnitPrototype unit => unit.civilopediaEntry,
+				Building building => building.civilopediaEntry,
+				_ => null
+			};
+			if (!string.IsNullOrWhiteSpace(key)) {
+				PopupOverlay.GetOverlayForNode(this)?.OpenCodex(key);
+			}
 		};
 	}
 }

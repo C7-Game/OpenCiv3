@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using C7Engine;
+using C7GameData;
 using Godot;
 using Serilog;
 using static TemporaryPopup;
@@ -35,6 +36,7 @@ public partial class InteractablePopUpController : Control {
 
 	[Export] public TextureButton confirm;
 	[Export] public TextureButton cancel;
+	[Export] public PopupOverlay popupOverlay;
 
 	private ButtonGroup buttonGroup;
 
@@ -82,6 +84,7 @@ public partial class InteractablePopUpController : Control {
 		this.confirm.Pressed += this.OnConfirm;
 		this.cancel.Pressed += this.OnCancel;
 		this.lineEdit.TextSubmitted += this.LineTextSubmitted;
+		this.mainTextLabel.MetaClicked += this.OnMainTextMetaClicked;
 	}
 
 	// An intermediary method so that we can edit and submit text without having to grab/release focus
@@ -127,6 +130,18 @@ public partial class InteractablePopUpController : Control {
 	public void OnShowInteractablePopUp(ParameterWrapper<InteractablePopUp> interactablePopUp) {
 		this.CloseAndDelete();
 		OnShowInteractablePopUpLocked(interactablePopUp.Value);
+	}
+
+	private void OnMainTextMetaClicked(Variant meta) {
+		string raw = meta.VariantType == Variant.Type.String ? meta.AsString() : meta.ToString();
+		string key = CodexLinkKey.Parse(raw);
+		if (key == null && !string.IsNullOrWhiteSpace(raw)) {
+			key = raw.Trim();
+		}
+		if (string.IsNullOrWhiteSpace(key) || popupOverlay == null) {
+			return;
+		}
+		popupOverlay.OpenCodex(key);
 	}
 
 	private async void OnShowInteractablePopUpLocked(InteractablePopUp value) {

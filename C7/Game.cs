@@ -877,6 +877,10 @@ public partial class Game : Node {
 		popupOverlay.OnHidePopup();
 	}
 
+	public void OpenCodex(string key = null) {
+		popupOverlay.OpenCodex(key);
+	}
+
 	private void LogTileDetails(Tile tile) {
 		string yield = tile.YieldString(controller);
 		log.Debug($"({tile.XCoordinate}, {tile.YCoordinate}): {tile.overlayTerrainType.DisplayName} {yield}");

@@ -200,6 +200,11 @@ public partial class RightClickTileMenu : RightClickMenu {
 
 			if (isUnitLoadedOnTransport(unit))
 				ApplyAltItemOverrides(menuItem);
+
+			AddItem($"View Codex entry for {unit.unitType.name}", () => {
+				CloseAndDelete();
+				game.OpenCodex(unit.unitType.civilopediaEntry);
+			});
 		}
 		int unfortifiedCount = playerUnits.Count - fortifiedCount;
 
@@ -263,12 +268,20 @@ public partial class RightClickTileMenu : RightClickMenu {
 			if (tile.cityAtTile == null) {
 				foreach (MapUnit unit in nonPlayerUnits) {
 					AddItem($"{unit.owner.civilization.noun} {unit.Describe()}", null);
+					AddItem($"View Codex entry for {unit.unitType.name}", () => {
+						CloseAndDelete();
+						game.OpenCodex(unit.unitType.civilopediaEntry);
+					});
 				}
 			} else {
 				// TODO: This isn't necessarily the top unit, get that code to an accessible
 				// location and then use it here.
 				MapUnit unit = nonPlayerUnits[0];
 				AddItem($"{unit.owner.civilization.noun} {unit.Describe()}", null);
+				AddItem($"View Codex entry for {unit.unitType.name}", () => {
+					CloseAndDelete();
+					game.OpenCodex(unit.unitType.civilopediaEntry);
+				});
 			}
 
 			if (!nonPlayerUnits[0].owner.isBarbarians)
