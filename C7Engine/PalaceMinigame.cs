@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Serilog;
 
 namespace C7Engine.PalaceMinigame;
 
@@ -32,6 +34,8 @@ public class ButtonTextures {
 }
 
 public class ConfigParser {
+	private static readonly ILogger log = Log.ForContext<ConfigParser>();
+
 	private enum Section {
 		None,
 		Filenames,
@@ -50,7 +54,24 @@ public class ConfigParser {
 	private readonly List<int> yCoords = [];
 
 	public TextureConfig Parse(string filePath) {
-		var lines = File.ReadAllLines(filePath)
+		// The palace minigame is optional content, so a missing or unreadable
+		// PalaceView.txt (e.g. an incomplete mod or Civ3 install) should
+		// disable it with a warning instead of crashing the game. Callers
+		// should treat an empty config as "no palace view available".
+		if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) {
+			log.Warning($"PalaceView config file '{filePath}' not found; palace minigame will be disabled");
+			return config;
+		}
+
+		string[] rawLines;
+		try {
+			rawLines = File.ReadAllLines(filePath);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			log.Warning(ex, $"Failed to read PalaceView config file '{filePath}'; palace minigame will be disabled");
+			return config;
+		}
+
+		var lines = rawLines
 				.Select(line => line.Split(';')[0].Trim()) // Remove comments
 				.Where(line => !string.IsNullOrEmpty(line))
 				.ToList();
