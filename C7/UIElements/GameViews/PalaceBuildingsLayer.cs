@@ -105,6 +105,8 @@ public partial class PalaceBuildingsLayer : TextureRect {
 	}
 
 	public override void _GuiInput(InputEvent @event) {
+		if (cultures.Count == 0) return;
+
 		if (@event is InputEventMouseButton eventMouseButton) {
 			if (pendingBuilding == null) return;
 
