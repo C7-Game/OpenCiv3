@@ -163,7 +163,7 @@ namespace C7Engine {
 					unit.currentAI = GetAIForUnit(unit, player);
 				}
 
-				player.tileKnowledge.AddTilesToKnown(unit.location);
+				player.tileKnowledge.AddTileToKnown(unit.location, recomputeActiveTiles: true);
 			}
 		}
 
