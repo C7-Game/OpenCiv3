@@ -1,14 +1,18 @@
-using System.Numerics;
+using System.Collections.Generic;
+using C7.Textures;
 using C7Engine;
+using C7Engine.GameAction;
 using C7GameData;
 using Godot;
 using Vector2 = Godot.Vector2;
 
 [GlobalClass]
 [Tool]
-public partial class ForeignAdvisor : Control {
+public partial class ForeignAdvisor : Control, IForeignView {
 
-	[Export] public TextureRect background;
+	[Export] TextureRect background;
+	[Export] TextureButton navBarButton;
+	[Export] VBoxContainer leader;
 
 	private TextureRect treaties = new();
 	private TextureButton treatiesButton = new();
@@ -22,6 +26,9 @@ public partial class ForeignAdvisor : Control {
 	private TextureButton _dialogBox;
 	private Label _dialogBoxLabel;
 
+	List<VBoxContainer> heads;
+	ForeignPresenter presenter;
+
 	public ForeignAdvisor() {
 		MouseFilter = MouseFilterEnum.Stop;
 	}
@@ -31,8 +38,6 @@ public partial class ForeignAdvisor : Control {
 	}
 
 	private void CreateUI() {
-		background.Texture = TextureLoader.Load("advisors.foreign.background");
-
 		_advisorHead = AdvisorUtils.CreateAdvisorHead(background, AdvisorHead.Advisor.Foreign);
 		_close = AdvisorUtils.CreateExitButton(background);
 		_close.Pressed += () => { this.GetParent<Advisors>().Hide(); };
@@ -44,6 +49,7 @@ public partial class ForeignAdvisor : Control {
 		CreateTabHeaders(tabsPosition);
 
 		AdvisorUtils.CreateAdvisorTitle(background, background.Texture.GetWidth(), "FOREIGN ADVISOR");
+		heads = [leader];
 	}
 
 	private void CreateTabs(Vector2 tabsPosition) {
@@ -87,11 +93,58 @@ public partial class ForeignAdvisor : Control {
 	public void ShowAdvisor() {
 		Show();
 
-		EngineStorage.ReadGameData((GameData gameData) => {
+		// indicate that the foreign button on the nav bar is already selected
+		navBarButton.TextureNormal = navBarButton.TexturePressed;
+		navBarButton.Disabled = true;
+
+		EngineStorage.ReadGameData(gameData => {
 			Player player = gameData.GetFirstHumanPlayer();
 
 			// TODO: Choose advisor head
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Foreign, AdvisorHead.Mood.Happy, player.EraIndex());
+
+			presenter ??= new ForeignPresenter(gameData, this);
+			presenter.Show();
 		});
+	}
+
+	List<ForeignLeader> IForeignView.Leaders {
+		set {
+			int index = 0;
+			foreach (ForeignLeader leader in value) {
+				if (heads.Count <= index) {
+					VBoxContainer newHead = (VBoxContainer)heads[0].Duplicate();
+					heads.Add(newHead);
+					background.AddChild(newHead);
+				}
+
+				Image head = TextureLoader.Load("leader_heads", leader.Player).GetImage();
+
+				// TODO: Something odd with the images in the PTW folder, with names starting with "x_"
+				// Transparency isn't working correctly. So this is a temporary fix, to use a
+				// different image as a mask.
+				Image mask = leader.Player.civilization.leaderArtFile.Contains("x_")
+						? TextureLoader.Load("advisors.foreign.leadermask").GetImage()
+						: head;
+
+				// create button images
+				Image normal = Image.CreateEmpty(126, 126, false, head.GetFormat());
+				normal.BlitRectMask(head, mask, new Rect2I(new Vector2I(0, 0), new Vector2I(114, 114)), new Vector2I(6, 6));
+				Image hover = TextureLoader.Load("advisors.foreign.leaderhighlight").GetImage();
+				hover.BlitRectMask(head, mask, new Rect2I(new Vector2I(0, 0), new Vector2I(114, 114)), new Vector2I(6, 6));
+
+				// position the box based on the calculated factors
+				VBoxContainer leaderBox = heads[index];
+				leaderBox.OffsetLeft = 95f + 500f * leader.XFactor;
+				leaderBox.OffsetTop = 85f + 450f * leader.YFactor;
+
+				leaderBox.GetChild<TextureButton>(0).TextureNormal = ImageTexture.CreateFromImage(normal);
+				leaderBox.GetChild<TextureButton>(0).TextureHover = ImageTexture.CreateFromImage(hover);
+
+				leaderBox.GetChild<Label>(1).Text = leader.Name;
+				leaderBox.GetChild<Label>(1).AddThemeColorOverride("font_color", TextureLoader.LoadColor(leader.Player.GetPlayerColor()).Darkened(.4f));
+				index++;
+			}
+		}
 	}
 }

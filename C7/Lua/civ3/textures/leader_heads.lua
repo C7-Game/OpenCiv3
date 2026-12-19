@@ -1,4 +1,4 @@
-local IMAGE_SIZE = 115
+local IMAGE_SIZE = 114
 
 local leader_heads = {}
 
@@ -16,8 +16,8 @@ function leader_heads:map_object_to_sprite(player_or_civ)
   end
 
   -- TODO: track moods
-  local xOffset = era_index * IMAGE_SIZE
-  local yOffset = IMAGE_SIZE  -- 0 is annoyed, 115*2 is mad.
+  local xOffset = 1 + era_index * IMAGE_SIZE
+  local yOffset = 1 + IMAGE_SIZE  -- 0 is happy, 114*2 is mad.
 
   return {
     path = path,
