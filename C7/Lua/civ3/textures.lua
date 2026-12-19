@@ -164,13 +164,13 @@ textures.advisors = {
         crop_region = { 449, 1, 223, 236 },
       }
     },
-    testhead = {
-      path = ADVISORS .. "XE_all.pcx",
-      transparent_color_indexes = { 255 },
+    leadermask = {
+      path = ADVISORS .. "AB_all.pcx",
+      crop_region = { 1, 1, 114, 114 },
       shadows = false,
-      crop_region = { 1, 1, 114, 114 }
+      transparent_color_indexes = { 255 }
     },
-    testhighlight = {
+    leaderhighlight = {
       path = ADVISORS .. "leader_highlight.pcx",
       crop_region = { 1, 1, 126, 126 }
     }
