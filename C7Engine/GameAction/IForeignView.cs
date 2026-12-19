@@ -7,4 +7,4 @@ public interface IForeignView {
 	List<ForeignLeader> Leaders { set; }
 }
 
-public record ForeignLeader(Player Player, float XFactor, float YFactor, string Name);
+public record ForeignLeader(Player Player, float XFactor, float YFactor, string Name, bool Selected);

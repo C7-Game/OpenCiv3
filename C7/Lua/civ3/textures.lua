@@ -173,6 +173,10 @@ textures.advisors = {
     leaderhighlight = {
       path = ADVISORS .. "leader_highlight.pcx",
       crop_region = { 1, 1, 126, 126 }
+    },
+    leaderbackground = {
+      path = ADVISORS .. "leader_highlight.pcx",
+      crop_region = { 127, 1, 126, 126 }
     }
   },
   culture = {

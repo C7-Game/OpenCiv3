@@ -50,6 +50,7 @@ public partial class ForeignAdvisor : Control, IForeignView {
 
 		AdvisorUtils.CreateAdvisorTitle(background, background.Texture.GetWidth(), "FOREIGN ADVISOR");
 		heads = [leader];
+		SetButtonPressed(0);
 	}
 
 	private void CreateTabs(Vector2 tabsPosition) {
@@ -104,7 +105,7 @@ public partial class ForeignAdvisor : Control, IForeignView {
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Foreign, AdvisorHead.Mood.Happy, player.EraIndex());
 
 			presenter ??= new ForeignPresenter(gameData, this);
-			presenter.Show();
+			presenter.SelectLeader(0);
 		});
 	}
 
@@ -113,38 +114,64 @@ public partial class ForeignAdvisor : Control, IForeignView {
 			int index = 0;
 			foreach (ForeignLeader leader in value) {
 				if (heads.Count <= index) {
-					VBoxContainer newHead = (VBoxContainer)heads[0].Duplicate();
-					heads.Add(newHead);
-					background.AddChild(newHead);
+					// if needed, add a new leader head
+					heads.Add((VBoxContainer)heads[0].Duplicate());
+					background.AddChild(heads[index]);
+					SetButtonPressed(index);
 				}
-
-				Image head = TextureLoader.Load("leader_heads", leader.Player).GetImage();
-
-				// TODO: Something odd with the images in the PTW folder, with names starting with "x_"
-				// Transparency isn't working correctly. So this is a temporary fix, to use a
-				// different image as a mask.
-				Image mask = leader.Player.civilization.leaderArtFile.Contains("x_")
-						? TextureLoader.Load("advisors.foreign.leadermask").GetImage()
-						: head;
-
-				// create button images
-				Image normal = Image.CreateEmpty(126, 126, false, head.GetFormat());
-				normal.BlitRectMask(head, mask, new Rect2I(new Vector2I(0, 0), new Vector2I(114, 114)), new Vector2I(6, 6));
-				Image hover = TextureLoader.Load("advisors.foreign.leaderhighlight").GetImage();
-				hover.BlitRectMask(head, mask, new Rect2I(new Vector2I(0, 0), new Vector2I(114, 114)), new Vector2I(6, 6));
-
-				// position the box based on the calculated factors
-				VBoxContainer leaderBox = heads[index];
-				leaderBox.OffsetLeft = 95f + 500f * leader.XFactor;
-				leaderBox.OffsetTop = 85f + 450f * leader.YFactor;
-
-				leaderBox.GetChild<TextureButton>(0).TextureNormal = ImageTexture.CreateFromImage(normal);
-				leaderBox.GetChild<TextureButton>(0).TextureHover = ImageTexture.CreateFromImage(hover);
-
-				leaderBox.GetChild<Label>(1).Text = leader.Name;
-				leaderBox.GetChild<Label>(1).AddThemeColorOverride("font_color", TextureLoader.LoadColor(leader.Player.GetPlayerColor()).Darkened(.4f));
+				ShowLeader(heads[index], leader);
 				index++;
 			}
+
+			// hide any extras
+			while (index < heads.Count) heads[index++].Visible = false;
 		}
+	}
+
+	static void ShowLeader(VBoxContainer leaderBox, ForeignLeader leader) {
+		// position the box based on the calculated factors
+		leaderBox.OffsetLeft = 95f + 500f * leader.XFactor;
+		leaderBox.OffsetTop = 85f + 450f * leader.YFactor;
+
+		Color civColor =  TextureLoader.LoadColor(leader.Player.GetPlayerColor());
+
+		Image head = TextureLoader.Load("leader_heads", leader.Player).GetImage();
+
+		// TODO: Something odd with the images in the PTW folder, with names starting with "x_"
+		// Transparency isn't working correctly. So this is a temporary fix, to use a
+		// different image as a mask.
+		Image mask = leader.Player.civilization.leaderArtFile.Contains("x_")
+					? TextureLoader.Load("advisors.foreign.leadermask").GetImage()
+					: head;
+
+		// create button images
+		Image normal = Image.CreateEmpty(126, 126, false, head.GetFormat());
+		if (leader.Selected) {
+			// There may be a better way to do this.  We want the civ color as a background.
+			// So we load an image with a default color and then change each pixel.
+			normal = TextureLoader.Load("advisors.foreign.leaderbackground").GetImage();
+			Color defaultColor = normal.GetPixel(53, 53);
+			for (int x = 0; x < normal.GetWidth(); x++) {
+				for (int y = 0; y < normal.GetHeight(); y++) {
+					if (normal.GetPixel(x, y) == defaultColor) normal.SetPixel(x, y, civColor);
+				}
+			}
+		}
+		normal.BlitRectMask(head, mask, new Rect2I(new Vector2I(0, 0), new Vector2I(114, 114)), new Vector2I(6, 6));
+		Image hover = TextureLoader.Load("advisors.foreign.leaderhighlight").GetImage();
+		hover.BlitRectMask(head, mask, new Rect2I(new Vector2I(0, 0), new Vector2I(114, 114)), new Vector2I(6, 6));
+
+		leaderBox.GetChild<TextureButton>(0).TextureNormal = ImageTexture.CreateFromImage(normal);
+		leaderBox.GetChild<TextureButton>(0).TextureHover = ImageTexture.CreateFromImage(hover);
+		leaderBox.GetChild<TextureButton>(0).Disabled = leader.Selected;
+
+		leaderBox.GetChild<Label>(1).Text = leader.Name;
+		leaderBox.GetChild<Label>(1).AddThemeColorOverride("font_color", civColor.Darkened(.4f));
+
+		leaderBox.Visible = true;
+	}
+
+	void SetButtonPressed(int index) {
+		heads[index].GetChild<TextureButton>(0).Pressed += () => presenter.SelectLeader(index);
 	}
 }
