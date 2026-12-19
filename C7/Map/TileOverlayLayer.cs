@@ -60,6 +60,8 @@ public class TileOverlayLayer : LooseLayer {
 	public override void drawObject(LooseView looseView, GameData gameData, Tile tile, Vector2 tileCenter) {
 		Rect2 screenTarget = new Rect2(tileCenter - tileSize / 2, tileSize);
 
+		MountainHack(looseView, gameData, tile, tileCenter);
+
 		var improvements = RenderableTerrainImprovements(tile);
 
 		foreach (TerrainImprovement ti in improvements.OrderBy(ti => ti.zIndex)) {
@@ -89,6 +91,21 @@ public class TileOverlayLayer : LooseLayer {
 					looseView.DrawTexture(TextureLoader.Load($"terrain_improvements.{ti.key}"), screenTarget.Position);
 					break;
 			}
+		}
+	}
+
+	/*
+	 * Hills and mountains are taller than a tile, so their sprites extend over the tiles to the
+	 * north (NW, N, NE). Here, HillsLayer has already drawn them, but the overlay layer draws roads
+	 * on those northern tiles over the top. By redrawing hilly tiles right before overlays, we get
+	 * the desired effect.
+	 */
+	private void MountainHack(LooseView looseView, GameData gameData, Tile tile, Vector2 tileCenter) {
+		List<LooseLayer> layers = looseView.layers;
+		HillsLayer hillsLayer = layers.OfType<HillsLayer>().FirstOrDefault(l => l.visible);
+
+		if (hillsLayer != null && tile.overlayTerrainType.isHilly()) {
+			hillsLayer.drawObject(looseView, gameData, tile, tileCenter);
 		}
 	}
 
