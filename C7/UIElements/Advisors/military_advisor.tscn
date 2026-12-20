@@ -1,13 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://d0qk1h4jvf3i1"]
+[gd_scene load_steps=4 format=3 uid="uid://d0qk1h4jvf3i1"]
 
 [ext_resource type="Script" uid="uid://b4s6vurld6x3b" path="res://UIElements/Advisors/MilitaryAdvisor.cs" id="1_plxsm"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="2_plxsm"]
+[ext_resource type="PackedScene" uid="uid://b52xjcynvans8" path="res://UIElements/Advisors/nav_bar.tscn" id="3_pxkvo"]
 
-[node name="MilitaryAdvisor" type="CenterContainer" node_paths=PackedStringArray("background")]
+[node name="MilitaryAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "navBarButton")]
 script = ExtResource("1_plxsm")
-background = NodePath("MilitaryAdvisorBG")
+background = NodePath("Background")
+navBarButton = NodePath("Background/NavBar/MilitaryButton")
 
-[node name="MilitaryAdvisorBG" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("2_plxsm")
 metadata/_custom_type_script = "uid://doqipc4rnaotx"
+
+[node name="NavBar" parent="Background" instance=ExtResource("3_pxkvo")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 243.0
+offset_right = 61.0
+offset_bottom = 599.0

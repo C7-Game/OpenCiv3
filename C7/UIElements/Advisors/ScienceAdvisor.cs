@@ -11,6 +11,7 @@ using static C7GameData.EraUtils;
 public partial class ScienceAdvisor : Control {
 
 	[Export] public TextureRect background;
+	[Export] TextureButton navBarButton;
 
 	private ImageTexture AncientBackground;
 	private ImageTexture MiddleBackground;
@@ -189,6 +190,10 @@ public partial class ScienceAdvisor : Control {
 		LoadTechTree();
 
 		Show();
+
+		// indicate that the cultural button on the nav bar is already selected
+		navBarButton.TextureNormal = navBarButton.TexturePressed;
+		navBarButton.Disabled = true;
 
 		EngineStorage.ReadGameData((GameData gameData) => {
 			Player player = gameData.GetFirstHumanPlayer();

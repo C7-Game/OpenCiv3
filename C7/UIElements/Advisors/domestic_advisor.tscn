@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://da7hbbufyfllg"]
+[gd_scene load_steps=9 format=3 uid="uid://da7hbbufyfllg"]
 
 [ext_resource type="Script" uid="uid://ch2d6f1o1sxh2" path="res://UIElements/Advisors/DomesticAdvisor.cs" id="1"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="2"]
 [ext_resource type="Script" uid="uid://dcrdcjop64t6t" path="res://UIElements/Civ3TextureButton.cs" id="3"]
 [ext_resource type="Script" uid="uid://clv4mgavtlrul" path="res://UIElements/Civ3HSlider.cs" id="4_gltop"]
+[ext_resource type="PackedScene" uid="uid://b52xjcynvans8" path="res://UIElements/Advisors/nav_bar.tscn" id="3_pxkvo"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_0b8py"]
 font_size = 13
@@ -16,7 +17,7 @@ font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5hkgh"]
 
-[node name="DomesticAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "close", "changeGovernment", "governmentLabel", "scienceStatus", "treasury", "incomeDetails", "expenseDetails", "incomeSummary", "expenseSummary", "sumSummary", "growth", "cityListContainer", "eatenFood", "fullFood", "wastedShield", "goodShield", "wastedGold", "goodGold", "happyFace", "contentFace", "beaker", "treasuryIcon", "scienceSlider", "luxurySlider")]
+[node name="DomesticAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "navBarButton", "close", "changeGovernment", "governmentLabel", "scienceStatus", "treasury", "incomeDetails", "expenseDetails", "incomeSummary", "expenseSummary", "sumSummary", "growth", "cityListContainer", "eatenFood", "fullFood", "wastedShield", "goodShield", "wastedGold", "goodGold", "happyFace", "contentFace", "beaker", "treasuryIcon", "scienceSlider", "luxurySlider")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -25,6 +26,7 @@ grow_vertical = 2
 mouse_filter = 0
 script = ExtResource("1")
 background = NodePath("Background")
+navBarButton = NodePath("Background/NavBar/DomesticButton")
 close = NodePath("Background/Close")
 changeGovernment = NodePath("Background/ChangeGovernment")
 governmentLabel = NodePath("Background/ChangeGovernment/GovernmentLabel")
@@ -53,6 +55,13 @@ luxurySlider = NodePath("Background/LuxurySlider")
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("2")
+
+[node name="NavBar" parent="Background" instance=ExtResource("3_pxkvo")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 243.0
+offset_right = 61.0
+offset_bottom = 599.0
 
 [node name="Close" type="TextureButton" parent="Background"]
 layout_mode = 0
