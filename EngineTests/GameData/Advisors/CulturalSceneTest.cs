@@ -1,41 +1,37 @@
-using System.Collections.Generic;
 using C7Engine;
-using C7Engine.GameAction;
 using C7GameData;
+using C7GameData.Advisors;
 using C7GameData.Save;
 using EngineTests.Utils;
 using Xunit;
 
-namespace EngineTests.GameAction;
+namespace EngineTests.GameData.Advisors;
 
-public class CulturalPresenterTest : ICulturalView {
-	public CulturalPresenterTest() {
+public class CulturalSceneTest {
+	public CulturalSceneTest() {
 		SaveGameFixture fixture = new();
 		gameData = fixture.saveGame.ToGameData(fixture.behaviors);
 		EngineStorage.InitializeGameDataForTests(gameData);
-		presenter = new CulturalPresenter(gameData, this);
+		scene = new CulturalScene(gameData);
 	}
 
 	[Fact]
 	public void CityDataAreDisplayed() {
 		MakeWorld();
-		presenter.Show();
-		Assert.Equal("550 BC", Date);
-		Assert.Equal(2, Cities.Count);
-		Assert.Equal("132", TotalCulture);
+		scene.Load();
+		Assert.Equal("550 BC", scene.Date);
+		Assert.Equal(2, scene.Cities.Count);
+		Assert.Equal("132", scene.TotalCulture);
 		AssertCityRow(0, "Numero Un,123,12.3,3,0,0,0");
 		AssertCityRow(1, "Calgary,9,90,1,11,3,8");
-		Assert.Equal("Numero Un", cityName);
-		Assert.Empty(Buildings);
 	}
 
 	[Fact]
 	public void BuildingDataAreDisplayed() {
 		MakeWorld();
-		presenter.Show();
-		presenter.SelectCity(1);
-		Assert.Equal("Calgary", cityName);
-		Assert.Equal(4, Buildings.Count);
+		scene.Load();
+		scene.SelectCity(1);
+		Assert.Equal(4, scene.Buildings.Count);
 		AssertBuildingRow(0, "1,Library,3500 BC,123,False");
 		AssertBuildingRow(1, "2,Temple,150 BC,456,False");
 		AssertBuildingRow(2, "3,Magic Barn,300 AD,789,True");
@@ -46,10 +42,10 @@ public class CulturalPresenterTest : ICulturalView {
 	public void ObsoleteBuildingDataIsIgnored() {
 		MakeWorld();
 		gameData.GetFirstHumanPlayer().knownTechs.Add(obsoletingTech.id);
-		presenter.Show();
-		presenter.SelectCity(1);
+		scene.Load();
+		scene.SelectCity(1);
 		AssertCityRow(1, "Calgary,9,90,1,6,3,3");
-		Assert.Equal(3, Buildings.Count);
+		Assert.Equal(3, scene.Buildings.Count);
 		AssertBuildingRow(0, "1,Library,3500 BC,123,False");
 		AssertBuildingRow(1, "2,Temple,150 BC,456,False");
 		AssertBuildingRow(2, "3,Magic Barn,300 AD,789,True");
@@ -58,46 +54,43 @@ public class CulturalPresenterTest : ICulturalView {
 	[Fact]
 	public void CityMapFactorsAreCalculated() {
 		MakeWorld();
-		presenter.Show();
-		presenter.SelectCity(1);
-		Assert.Equal("Calgary", cityName);
-		Assert.Equal(0.205f, cityX, 3);
-		Assert.Equal(0.105f, cityY, 3);
+		scene.Load();
+		scene.SelectCity(1);
+		Assert.Equal(0.205f, scene.XFactor, 3);
+		Assert.Equal(0.105f, scene.YFactor, 3);
 	}
 
 	[Fact]
 	public void SelectionOfSelectedCityShowsCityScreen() {
 		MakeWorld();
-		presenter.Show();
-		presenter.SelectCity(1);
-		presenter.SelectCity(1);
-		Assert.Equal("Calgary", ShowCity.name);
+		scene.Load();
+		scene.SelectCity(1);
+		Assert.Equal("Calgary", scene.SelectCity(1).name);
 	}
 
 	[Fact]
 	public void SelectionOfUnselectedCityDoesNotShowCityScreen() {
 		MakeWorld();
-		presenter.Show();
-		presenter.SelectCity(1);
-		presenter.SelectCity(0);
-		Assert.Null(ShowCity);
+		scene.Load();
+		scene.SelectCity(1);
+		Assert.Null(scene.SelectCity(0));
 	}
 
 	[Fact]
 	public void ReopenAdvisorDoesNotShowCityScreen() {
 		MakeWorld();
-		presenter.Show();
-		presenter.Show();
-		Assert.Null(ShowCity);
+		scene.Load();
+		scene.Load();
+		Assert.Null(scene.SelectCity(0));
 	}
 
 	void AssertCityRow(int index, string row) {
-		CulturalCity city = Cities[index];
+		CulturalScene.CityRow city = scene.Cities[index];
 		Assert.Equal(row, $"{city.Name},{city.Culture},{city.ProgressPercent},{city.Influence},{city.Rating},{city.Improvements},{city.Wonders}");
 	}
 
 	void AssertBuildingRow(int index, string row) {
-		CulturalBuilding building = Buildings[index];
+		CulturalScene.BuildingRow building = scene.Buildings[index];
 		Assert.Equal(row, $"{building.Building.iconRowIndex},{building.Name},{building.Date},{building.Culture},{building.IsWonder}");
 	}
 
@@ -136,22 +129,9 @@ public class CulturalPresenterTest : ICulturalView {
 		return new CityBuilding() { building = building, year = year, totalCulture = totalCulture };
 	}
 
-	public string Date { get; set; }
-	public List<CulturalBuilding> Buildings { get; set; }
-	public List<CulturalCity> Cities { get; set; }
-	public string TotalCulture { get; set; }
 	public City ShowCity { get; set; }
 
-	void ICulturalView.SelectCity(string name, float cityX, float cityY) {
-		cityName = name;
-		this.cityX = cityX;
-		this.cityY = cityY;
-	}
-
-	readonly CulturalPresenter presenter;
-	string cityName;
-	float cityX;
-	float cityY;
+	readonly CulturalScene scene;
 	readonly C7GameData.GameData gameData;
 	readonly Tech obsoletingTech = new() {id = ID.FromString("tech-1") };
 }
