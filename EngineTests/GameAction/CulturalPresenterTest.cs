@@ -21,14 +21,12 @@ public class CulturalPresenterTest : ICulturalView {
 		MakeWorld();
 		presenter.Show();
 		Assert.Equal("550 BC", Date);
-		Assert.Equal(2, CityCount);
+		Assert.Equal(2, Cities.Count);
 		Assert.Equal("132", TotalCulture);
-		Assert.Equal(2, cityData.Count);
-		Assert.Equal("Numero Un,123,12.3,3,0,0,0", cityData[0]);
-		Assert.Equal("Calgary,9,90,1,11,3,8", cityData[1]);
+		AssertCityRow(0, "Numero Un,123,12.3,3,0,0,0");
+		AssertCityRow(1, "Calgary,9,90,1,11,3,8");
 		Assert.Equal("Numero Un", cityName);
-		Assert.Equal(0, BuildingCount);
-		Assert.Empty(buildingData);
+		Assert.Empty(Buildings);
 	}
 
 	[Fact]
@@ -37,12 +35,11 @@ public class CulturalPresenterTest : ICulturalView {
 		presenter.Show();
 		presenter.SelectCity(1);
 		Assert.Equal("Calgary", cityName);
-		Assert.Equal(4, BuildingCount);
-		Assert.Equal(4, buildingData.Count);
-		Assert.Equal("1,Library,3500 BC,123,False", buildingData[0]);
-		Assert.Equal("2,Temple,150 BC,456,False", buildingData[1]);
-		Assert.Equal("3,Magic Barn,300 AD,789,True", buildingData[2]);
-		Assert.Equal("4,Great Garage,1250 AD,3000,True", buildingData[3]);
+		Assert.Equal(4, Buildings.Count);
+		AssertBuildingRow(0, "1,Library,3500 BC,123,False");
+		AssertBuildingRow(1, "2,Temple,150 BC,456,False");
+		AssertBuildingRow(2, "3,Magic Barn,300 AD,789,True");
+		AssertBuildingRow(3, "4,Great Garage,1250 AD,3000,True");
 	}
 
 	[Fact]
@@ -51,12 +48,11 @@ public class CulturalPresenterTest : ICulturalView {
 		gameData.GetFirstHumanPlayer().knownTechs.Add(obsoletingTech.id);
 		presenter.Show();
 		presenter.SelectCity(1);
-		Assert.Equal("Calgary,9,90,1,6,3,3", cityData[1]);
-		Assert.Equal(3, BuildingCount);
-		Assert.Equal(3, buildingData.Count);
-		Assert.Equal("1,Library,3500 BC,123,False", buildingData[0]);
-		Assert.Equal("2,Temple,150 BC,456,False", buildingData[1]);
-		Assert.Equal("3,Magic Barn,300 AD,789,True", buildingData[2]);
+		AssertCityRow(1, "Calgary,9,90,1,6,3,3");
+		Assert.Equal(3, Buildings.Count);
+		AssertBuildingRow(0, "1,Library,3500 BC,123,False");
+		AssertBuildingRow(1, "2,Temple,150 BC,456,False");
+		AssertBuildingRow(2, "3,Magic Barn,300 AD,789,True");
 	}
 
 	[Fact]
@@ -95,9 +91,17 @@ public class CulturalPresenterTest : ICulturalView {
 		Assert.Null(ShowCity);
 	}
 
-	private void MakeWorld() {
-		cityData = [];
-		buildingData = [];
+	void AssertCityRow(int index, string row) {
+		CulturalCity city = Cities[index];
+		Assert.Equal(row, $"{city.Name},{city.Culture},{city.ProgressPercent},{city.Influence},{city.Rating},{city.Improvements},{city.Wonders}");
+	}
+
+	void AssertBuildingRow(int index, string row) {
+		CulturalBuilding building = Buildings[index];
+		Assert.Equal(row, $"{building.Building.iconRowIndex},{building.Name},{building.Date},{building.Culture},{building.IsWonder}");
+	}
+
+	void MakeWorld() {
 
 		gameData.turn = 100;
 		Player player = gameData.GetFirstHumanPlayer();
@@ -133,18 +137,10 @@ public class CulturalPresenterTest : ICulturalView {
 	}
 
 	public string Date { get; set; }
-	public int CityCount { get; set; }
+	public List<CulturalBuilding> Buildings { get; set; }
+	public List<CulturalCity> Cities { get; set; }
 	public string TotalCulture { get; set; }
-	public int BuildingCount { get; set; }
 	public City ShowCity { get; set; }
-
-	void ICulturalView.SetCityRow(int index, string name, string culture, float progressPercent, string influence, string rating, string improvements, string wonders) {
-		cityData[index] = $"{name},{culture},{progressPercent},{influence},{rating},{improvements},{wonders}";
-	}
-
-	void ICulturalView.SetBuildingRow(int index, Building building, string name, string date, string culture, bool isWonder) {
-		buildingData[index] = $"{building.iconRowIndex},{name},{date},{culture},{isWonder}";
-	}
 
 	void ICulturalView.SelectCity(string name, float cityX, float cityY) {
 		cityName = name;
@@ -153,8 +149,6 @@ public class CulturalPresenterTest : ICulturalView {
 	}
 
 	readonly CulturalPresenter presenter;
-	Dictionary<int, string> cityData;
-	Dictionary<int, string> buildingData;
 	string cityName;
 	float cityX;
 	float cityY;

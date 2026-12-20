@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using C7.UIElements.MiniMap;
 using C7Engine;
 using C7Engine.GameAction;
@@ -77,40 +78,6 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 	string ICulturalView.Date { set => currentDate.Text = value; }
 	string ICulturalView.TotalCulture { set => totalCulture.Text = value; }
 
-	void ICulturalView.SetCityRow(int index, string name, string culture, float percent, string influence, string rating, string improvements, string wonders) {
-		HBoxContainer row = citiesContainer.GetChild(index).GetChild<HBoxContainer>(0);
-
-		// set focus on the first city
-		if (index == 0) row.GetChild<Button>(0).GrabFocus();
-
-		row.GetChild<Button>(0).Text = name;
-		row.GetChild<Label>(1).Text = culture;
-		row.GetChild<Label>(2).Text = influence;
-		row.GetChild<Label>(3).Text = rating;
-		row.GetChild<Label>(4).Text = "=";
-		row.GetChild<Label>(5).Text = improvements;
-		row.GetChild<Label>(6).Text = "+";
-		row.GetChild<Label>(7).Text = wonders;
-		citiesContainer.GetChild(index).GetChild<ProgressBar>(1).SetValueNoSignal(percent);
-		row.Visible = true;
-	}
-
-	void ICulturalView.SetBuildingRow(int index, Building building, string name, string date, string culture, bool isWonder) {
-		HBoxContainer row = buildingsContainer.GetChild<HBoxContainer>(index);
-		row.GetChild<TextureRect>(0).Texture = TextureLoader.Load("building_icons.small", building, useCache: true);
-		VBoxContainer textLines = row.GetChild<VBoxContainer>(1);
-
-		// (I couldn't figure out how to access the colors defined in the scene file, so they are duplicated here)
-		LabelSettings settings = new() { FontSize = 11, FontColor = isWonder ? Colors.Firebrick : Colors.Olive};
-
-		textLines.GetChild<Label>(0).Text = $"{name} of {cityName.Text}";
-		textLines.GetChild<Label>(0).LabelSettings = settings;
-		textLines.GetChild<Label>(1).Text = $"Built in {date}";
-		textLines.GetChild(2).GetChild<Label>(1).Text = culture;
-		textLines.GetChild(2).GetChild<Label>(1).LabelSettings = settings;
-		row.Visible = true;
-	}
-
 	void ICulturalView.SelectCity(string name, float cityXFactor, float cityYFactor) {
 		cityName.Text = name;
 
@@ -125,34 +92,78 @@ public partial class CulturalAdvisor : Control, ICulturalView {
 		cityVertical.SetPointPosition(1, new Vector2(x, cityVertical.Points[1].Y));
 	}
 
-	int ICulturalView.CityCount {
+	List<CulturalCity> ICulturalView.Cities {
 		set {
-			// the first row is defined in the scene file, duplicate it for the additional rows needed
-			while (citiesContainer.GetChildCount() < value) {
+			int index = 0;
+			foreach (CulturalCity city in value) {
 				int count = citiesContainer.GetChildCount();
-				Node newRow = citiesContainer.GetChild(0).Duplicate();
-				citiesContainer.AddChild(newRow);
-				newRow.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.SelectCity(count);
+				if (count <= index) {
+					// the first row is defined in the scene file, duplicate it for the additional rows needed
+					Node newRow = citiesContainer.GetChild(0).Duplicate();
+					citiesContainer.AddChild(newRow);
+					newRow.GetChild(0).GetChild<Button>(0).Pressed += () => presenter.SelectCity(count);
+				}
+				ShowCityRow(index, city);
+				index++;
 			}
 
 			// if there's too many rows, hide the extras
-			for (int i = value; i < citiesContainer.GetChildCount(); i++) {
-				citiesContainer.GetChild<VBoxContainer>(i).Visible = false;
+			while (index < citiesContainer.GetChildCount()) {
+				citiesContainer.GetChild<VBoxContainer>(index++).Visible = false;
 			}
 		}
 	}
 
-	int ICulturalView.BuildingCount {
+	void ShowCityRow(int index, CulturalCity city) {
+		HBoxContainer row = citiesContainer.GetChild(index).GetChild<HBoxContainer>(0);
+
+		// set focus on the first city
+		if (index == 0) row.GetChild<Button>(0).GrabFocus();
+
+		row.GetChild<Button>(0).Text = city.Name;
+		row.GetChild<Label>(1).Text = city.Culture;
+		row.GetChild<Label>(2).Text = city.Influence;
+		row.GetChild<Label>(3).Text = city.Rating;
+		row.GetChild<Label>(4).Text = "=";
+		row.GetChild<Label>(5).Text = city.Improvements;
+		row.GetChild<Label>(6).Text = "+";
+		row.GetChild<Label>(7).Text = city.Wonders;
+		citiesContainer.GetChild(index).GetChild<ProgressBar>(1).SetValueNoSignal(city.ProgressPercent);
+		row.Visible = true;
+	}
+
+	List<CulturalBuilding> ICulturalView.Buildings {
 		set {
-			// the first row is defined in the scene file, duplicate it for the additional rows needed
-			while (buildingsContainer.GetChildCount() < value) {
-				buildingsContainer.AddChild(buildingsContainer.GetChild(0).Duplicate());
+			int index = 0;
+			foreach (CulturalBuilding building in value) {
+				if (buildingsContainer.GetChildCount() <= index) {
+					// the first row is defined in the scene file, duplicate it for the additional rows needed
+					buildingsContainer.AddChild(buildingsContainer.GetChild(0).Duplicate());
+				}
+				ShowBuildingRow(index, building);
+				index++;
 			}
 
 			// if there's too many rows, hide the extras
-			for (int i = value; i < buildingsContainer.GetChildCount(); i++) {
-				buildingsContainer.GetChild<HBoxContainer>(i).Visible = false;
+			while (index < buildingsContainer.GetChildCount()) {
+				buildingsContainer.GetChild<HBoxContainer>(index++).Visible = false;
 			}
 		}
+	}
+
+	void ShowBuildingRow(int index, CulturalBuilding building) {
+		HBoxContainer row = buildingsContainer.GetChild<HBoxContainer>(index);
+		row.GetChild<TextureRect>(0).Texture = TextureLoader.Load("building_icons.small", building.Building, useCache: true);
+		VBoxContainer textLines = row.GetChild<VBoxContainer>(1);
+
+		// (I couldn't figure out how to access the colors defined in the scene file, so they are duplicated here)
+		LabelSettings settings = new() { FontSize = 11, FontColor = building.IsWonder ? Colors.Firebrick : Colors.Olive};
+
+		textLines.GetChild<Label>(0).Text = $"{building.Name} of {cityName.Text}";
+		textLines.GetChild<Label>(0).LabelSettings = settings;
+		textLines.GetChild<Label>(1).Text = $"Built in {building.Date}";
+		textLines.GetChild(2).GetChild<Label>(1).Text = building.Culture;
+		textLines.GetChild(2).GetChild<Label>(1).LabelSettings = settings;
+		row.Visible = true;
 	}
 }

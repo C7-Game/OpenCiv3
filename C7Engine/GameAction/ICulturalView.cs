@@ -1,14 +1,16 @@
+using System.Collections.Generic;
 using C7GameData;
 
 namespace C7Engine.GameAction;
 
 public interface ICulturalView {
 	string Date { set; }
-	int BuildingCount { set; }
-	int CityCount { set; }
+	List<CulturalBuilding> Buildings { set; }
+	List<CulturalCity> Cities { set; }
 	string TotalCulture { set; }
 	City ShowCity { set; }
 	void SelectCity(string name, float cityX, float cityY);
-	void SetCityRow(int index, string name, string culture, float progressPercent, string influence, string rating, string improvements, string wonders);
-	void SetBuildingRow(int index, Building building, string name, string date, string culture, bool isWonder);
 }
+
+public record CulturalCity(string Name, string Culture, float ProgressPercent, string Influence, string Rating, string Improvements, string Wonders);
+public record CulturalBuilding(Building Building, string Name, string Date, string Culture, bool IsWonder);

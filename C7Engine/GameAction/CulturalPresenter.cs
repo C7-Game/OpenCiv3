@@ -10,11 +10,9 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 	public void Show() {
 		view.Date = gameData.timeOptions.GetDisplayTime(gameData.turn);
 		Player player = gameData.GetFirstHumanPlayer();
-		List<City> cities = player.cities;
-		view.CityCount = cities.Count;
+		List<CulturalCity> culturalCities = [];
 		int totalCulture = 0;
-		for (int i = 0; i < cities.Count; i++) {
-			City city = cities[i];
+		foreach (City city in player.cities) {
 			int wonders = 0;
 			int improvements = 0;
 			foreach (Building building in city.GetBuildings()
@@ -27,13 +25,20 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 			}
 			totalCulture += city.GetCulture();
 			float progressPercent = city.GetCulture() * 100f / MathF.Pow(10f, city.GetBorderExpansionLevel());
-			view.SetCityRow(i, city.name, city.GetCulture().ToString(), progressPercent, city.GetBorderExpansionLevel().ToString(),
-				(improvements + wonders).ToString(), improvements.ToString(), wonders.ToString());
+			culturalCities.Add(new(
+				city.name,
+				city.GetCulture().ToString(),
+				progressPercent,
+				city.GetBorderExpansionLevel().ToString(),
+				(improvements + wonders).ToString(),
+				improvements.ToString(),
+				wonders.ToString()));
 		}
+		view.Cities = culturalCities;
 		view.TotalCulture = totalCulture.ToString();
 
 		selectedIndex = -1;
-		if (cities.Count > 0) SelectCity(0);
+		if (culturalCities.Count > 0) SelectCity(0);
 	}
 
 	public void SelectCity(int index) {
@@ -56,15 +61,18 @@ public class CulturalPresenter(GameData gameData, ICulturalView view) {
 				 (city.location.XCoordinate + 0.5f) / gameData.map.numTilesWide,
 				(city.location.YCoordinate + 0.5f) / gameData.map.numTilesTall);
 
-			List<CityBuilding> buildings = [..city.GetBuildings()
-				.Where(cb => cb.building.culturePerTurn > 0 && !cb.building.IsObsolete(player))];
-			view.BuildingCount = buildings.Count;
-			for (int i = 0; i < buildings.Count; i++) {
-				Building building = buildings[i].building;
-				view.SetBuildingRow(i, building, building.name,
-					gameData.timeOptions.GetDisplayTimeFromRaw(buildings[i].year), buildings[i].totalCulture.ToString(),
-					building.IsGreatWonder() || building.isSmallWonder);
+			List<CulturalBuilding> culturalBuildings = [];
+			foreach (CityBuilding cityBuilding in city.GetBuildings()
+					.Where(cb => cb.building.culturePerTurn > 0 && !cb.building.IsObsolete(player))) {
+				Building building = cityBuilding.building;
+				culturalBuildings.Add(new(
+					building,
+				 	building.name,
+					gameData.timeOptions.GetDisplayTimeFromRaw(cityBuilding.year),
+				 	cityBuilding.totalCulture.ToString(),
+					building.IsGreatWonder() || building.isSmallWonder));
 			}
+			view.Buildings = culturalBuildings;
 		}
 	}
 
