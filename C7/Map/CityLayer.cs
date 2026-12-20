@@ -10,14 +10,19 @@ public class CityLayer : LooseLayer {
 	public CityLayer() {
 	}
 
-	public void UpdateAfterCityDestruction(City city) {
-		EraseCity(city);
+	public void SetMapVisible(bool show) {
+		visible = show;
+		if (show) {
+			return;
+		}
+		foreach (CityScene cityScene in citySceneLookup.Values) {
+			cityScene.Hide();
+		}
 	}
 
-	private void EraseCity(City city) {
-		citySceneLookup.Remove(city, out CityScene cityScene);
-		if (cityScene != null) {
-			cityScene.Hide();
+	public void UpdateAfterCityDestruction(City city) {
+		if (citySceneLookup.Remove(city, out CityScene cityScene)) {
+			cityScene.QueueFree();
 		}
 	}
 
@@ -27,20 +32,22 @@ public class CityLayer : LooseLayer {
 		}
 
 		if (looseView.IsTileCoveredByTileInfo(tile)) {
-			EraseCity(tile.cityAtTile);
+			if (citySceneLookup.TryGetValue(tile.cityAtTile, out CityScene coveredScene)) {
+				coveredScene.Hide();
+			}
 			return;
 		}
 
 		City city = tile.cityAtTile;
 		Vector2I tileCenter2I = new((int)tileCenter.X, (int)tileCenter.Y);
 
-		if (!citySceneLookup.ContainsKey(city)) {
-			CityScene cityScene = new CityScene(city);
-			cityScene.SetTileCenter(tileCenter2I);
-			looseView.AddChild(cityScene);
-			citySceneLookup[city] = cityScene;
+		if (!citySceneLookup.TryGetValue(city, out CityScene scene)) {
+			scene = new CityScene(city);
+			scene.SetTileCenter(tileCenter2I);
+			looseView.AddChild(scene);
+			citySceneLookup[city] = scene;
 		} else {
-			CityScene scene = citySceneLookup[city];
+			scene.Show();
 			scene.SetTileCenter(tileCenter2I);
 			scene._Draw();
 
