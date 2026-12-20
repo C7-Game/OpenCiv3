@@ -8,6 +8,7 @@ using Godot;
 public partial class CulturalAdvisor : Control {
 
 	[Export] public TextureRect background;
+	[Export] TextureButton navBarButton;
 
 	private TextureButton _close;
 	private TextureRect _advisorHead;
@@ -35,6 +36,10 @@ public partial class CulturalAdvisor : Control {
 
 	public void ShowAdvisor() {
 		Show();
+
+		// indicate that the cultural button on the nav bar is already selected
+		navBarButton.TextureNormal = navBarButton.TexturePressed;
+		navBarButton.Disabled = true;
 
 		EngineStorage.ReadGameData((GameData gameData) => {
 			Player player = gameData.GetFirstHumanPlayer();

@@ -1,13 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://cla8cx1cxecu2"]
+[gd_scene load_steps=4 format=3 uid="uid://cla8cx1cxecu2"]
 
 [ext_resource type="Script" uid="uid://3ypsgev3rsg7" path="res://UIElements/Advisors/CulturalAdvisor.cs" id="1_c1awi"]
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_mght3"]
+[ext_resource type="PackedScene" uid="uid://b52xjcynvans8" path="res://UIElements/Advisors/nav_bar.tscn" id="3_pxkvo"]
 
-[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background")]
+[node name="CulturalAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "navBarButton")]
 script = ExtResource("1_c1awi")
-background = NodePath("CulturalAdvisorBG")
+background = NodePath("Background")
+navBarButton = NodePath("Background/NavBar/CulturalButton")
 
-[node name="CulturalAdvisorBG" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("1_mght3")
 metadata/_custom_type_script = "uid://doqipc4rnaotx"
+
+[node name="NavBar" parent="Background" instance=ExtResource("3_pxkvo")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 243.0
+offset_right = 61.0
+offset_bottom = 599.0

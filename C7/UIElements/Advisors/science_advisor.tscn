@@ -1,13 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://c5qvjbhp6c3bv"]
+[gd_scene load_steps=4 format=3 uid="uid://c5qvjbhp6c3bv"]
 
 [ext_resource type="Script" uid="uid://doqipc4rnaotx" path="res://UIElements/Civ3TextureRect.cs" id="1_hrpi3"]
 [ext_resource type="Script" uid="uid://goye21dxmgpf" path="res://UIElements/Advisors/ScienceAdvisor.cs" id="1_iqyvj"]
+[ext_resource type="PackedScene" uid="uid://b52xjcynvans8" path="res://UIElements/Advisors/nav_bar.tscn" id="3_pxkvo"]
 
-[node name="ScienceAdvisor" type="CenterContainer" node_paths=PackedStringArray("background")]
+[node name="ScienceAdvisor" type="CenterContainer" node_paths=PackedStringArray("background", "navBarButton")]
 script = ExtResource("1_iqyvj")
-background = NodePath("ScienceAdvisorBG")
+background = NodePath("Background")
+navBarButton = NodePath("Background/NavBar/ScienceButton")
 
-[node name="ScienceAdvisorBG" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 2
 script = ExtResource("1_hrpi3")
 metadata/_custom_type_script = "uid://doqipc4rnaotx"
+
+[node name="NavBar" parent="Background" instance=ExtResource("3_pxkvo")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 243.0
+offset_right = 61.0
+offset_bottom = 599.0

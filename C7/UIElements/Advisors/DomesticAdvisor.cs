@@ -10,6 +10,7 @@ using static C7Engine.MsgChangeSliders;
 [Tool]
 public partial class DomesticAdvisor : Control {
 	[Export] TextureRect background;
+	[Export] TextureButton navBarButton;
 	[Export] TextureButton close;
 	[Export] TextureButton changeGovernment;
 	[Export] Label governmentLabel;
@@ -207,6 +208,10 @@ public partial class DomesticAdvisor : Control {
 
 	public void ShowAdvisor() {
 		Show();
+
+		// indicate that the domestic button on the nav bar is already selected
+		navBarButton.TextureNormal = navBarButton.TexturePressed;
+		navBarButton.Disabled = true;
 
 		EngineStorage.ReadGameData((GameData gameData) => {
 			playerController = gameData.players.First(p => p.id == EngineStorage.uiControllerID);
