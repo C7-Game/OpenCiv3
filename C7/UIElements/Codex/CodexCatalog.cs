@@ -177,6 +177,21 @@ public static class CodexCatalog {
 
 			articles.Add(article);
 		}
+
+		if (kind == BuildingKind.CityImprovement) {
+			HashSet<string> keys = new(articles.Select(a => a.Key), StringComparer.OrdinalIgnoreCase);
+			foreach (Inflow inflow in gameData.Inflows) {
+				if (string.IsNullOrEmpty(inflow.name) || string.IsNullOrWhiteSpace(inflow.civilopediaEntry)
+					|| !keys.Add(inflow.civilopediaEntry)) {
+					continue;
+				}
+
+				CodexArticle article = NewArticle(gameData, inflow.civilopediaEntry, inflow.name);
+				article.Icon = TryLoad(() => LoadPediaIcon(gameData, inflow.civilopediaEntry));
+				article.SmallIcon = TryLoad(() => LoadPediaSmallIcon(gameData, inflow.civilopediaEntry));
+				articles.Add(article);
+			}
+		}
 		return articles;
 	}
 
@@ -273,12 +288,8 @@ public static class CodexCatalog {
 				continue;
 			}
 
-			// Terrain types do not carry a civilopedia key, so these render as
-			// generated stats only.
-			CodexArticle article = new() {
-				Key = null,
-				Name = terrain.DisplayName,
-			};
+			string key = TerrainCodexKey(terrain);
+			CodexArticle article = NewArticle(gameData, key, terrain.DisplayName);
 
 			article.StatLines.Add($"Food: {terrain.baseFoodProduction}");
 			article.StatLines.Add($"Shields: {terrain.baseShieldProduction}");
@@ -291,6 +302,13 @@ public static class CodexCatalog {
 			articles.Add(article);
 		}
 		return articles;
+	}
+
+	private static string TerrainCodexKey(TerrainType terrain) {
+		if (string.IsNullOrEmpty(terrain.DisplayName)) {
+			return null;
+		}
+		return "TERR_" + terrain.DisplayName.Replace(' ', '_');
 	}
 
 	private static List<CodexArticle> BuildResources(GameData gameData) {

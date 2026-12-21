@@ -26,6 +26,7 @@ public partial class TradingTree : Tree {
 		this.currentOffer = currentOffer;
 		this.playerGold = playerGold;
 		this.Columns = 1;
+		this.AllowRmbSelect = true;
 
 		ConfigureTreeTheme(this, fontTheme);
 		TreeItem root = CreateTreeRoot(this);
@@ -64,14 +65,33 @@ public partial class TradingTree : Tree {
 			foreach (Tech tech in tradeableTechs) {
 				TreeItem child = this.CreateItem(techHeader);
 				child.SetText(0, tech.Name);
+				if (!string.IsNullOrWhiteSpace(tech.CivilopediaEntry)) {
+					child.SetTooltipText(0, "Right-click to view this technology in the Codex");
+				}
 				techItems.Add(child);
 			}
 		}
+
+		// TODO: Add strategic resources, luxuries, and maps when they are tradeable, with Codex links to GCON_ResourcesS, GCON_ResourcesL, and GCON_Maps.
 
 		RefreshUiForOffer();
 	}
 
 	public void HandleClicks(TradingTree other, Action offerUpdated) {
+		this.ItemMouseSelected += (Vector2 mousePos, long mouseButtonIndex) => {
+			if (mouseButtonIndex != 2) {
+				return;
+			}
+			TreeItem item = this.GetSelected();
+			if (item == null || item.GetParent() != techHeader) {
+				return;
+			}
+			Tech tech = tradeableTechs.Find(x => x.Name == item.GetText(0));
+			if (tech != null && !string.IsNullOrWhiteSpace(tech.CivilopediaEntry)) {
+				PopupOverlay.GetOverlayForNode(this)?.OpenCodex(tech.CivilopediaEntry);
+			}
+		};
+
 		this.ItemSelected += () => {
 			TreeItem ti = this.GetSelected();
 

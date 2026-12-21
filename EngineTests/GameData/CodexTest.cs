@@ -106,6 +106,18 @@ public class CodexTest {
 	}
 
 	[Fact]
+	public void TestWholeLineBraceWithTrailingTabsBecomesHeading() {
+		const string sample = "#GCON_Strengths\nCivilization Strengths\n^{Commercial}\t\t\t\n^Extra commerce.\n";
+
+		Codex codex = Codex.Parse(sample);
+		CodexEntry entry = codex.GetEntry("GCON_Strengths");
+
+		Assert.NotNull(entry);
+		Assert.Contains("## Commercial", entry.Body);
+		Assert.DoesNotContain("**Commercial**", entry.Body);
+	}
+
+	[Fact]
 	public void TestParseMarksEachCaretLineAsNewParagraph() {
 		const string sample = """
 		#BLDG_Barracks
@@ -329,6 +341,8 @@ public class CodexTest {
 		Assert.NotNull(codex);
 		Assert.NotEmpty(save.UnitPrototypes);
 		Assert.NotEmpty(save.Buildings);
+		Assert.NotEmpty(save.Inflows);
+		Assert.Contains(save.Inflows, inflow => inflow.civilopediaEntry == "BLDG_Wealth");
 		Assert.NotEmpty(save.Civilizations);
 
 		int resolvedUnits = 0;
@@ -348,6 +362,7 @@ public class CodexTest {
 		Assert.True(resolvedUnits > save.UnitPrototypes.Count / 2, "most units should resolve to a civilopedia entry");
 		Assert.NotNull(codex.GetEntry("PRTO_Settler"));
 		Assert.NotNull(codex.GetEntry("BLDG_Barracks"));
+		Assert.NotNull(codex.GetEntry("BLDG_Wealth"));
 		Assert.NotNull(codex.GetEntry("RACE_AMERICAN"));
 		Assert.Null(codex.GetEntry("PRTO_Fire_Catapult"));
 	}

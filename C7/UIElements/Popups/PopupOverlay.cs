@@ -88,11 +88,27 @@ public partial class PopupOverlay : HBoxContainer {
 		}
 	}
 
+	public static PopupOverlay GetOverlayForNode(Node node) {
+		return node?.GetTree()?.Root?.GetNodeOrNull<PopupOverlay>("C7Game/CanvasLayer/PopupOverlay");
+	}
+
+	public void OpenCodex(string key = null) {
+		MoveToFront();
+		if (currentChild is CodexPopup codex) {
+			if (!string.IsNullOrWhiteSpace(key) && !codex.NavigateToKey(key)) {
+				codex.ShowBrokenLinkNotice();
+			}
+			return;
+		}
+		ShowPopup(new CodexPopup(key), PopupCategory.Info);
+	}
+
 	public void ShowBlank() {
 		ShowChild(new Control());
 	}
 
 	private void ShowChild(Control child) {
+		MoveToFront();
 		AddChild(child);
 		currentChild = child;
 		Isolate();
