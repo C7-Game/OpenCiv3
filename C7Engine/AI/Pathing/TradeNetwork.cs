@@ -102,7 +102,16 @@ namespace C7Engine.Pathing {
 		}
 
 		public bool ConnectedToCapital(Player p, City c) {
-			return segments[p][c] == segments[p][p.cities[0]];
+			// The capital is the city with the palace, which is not necessarily
+			// the first city in the list (e.g. after the palace was moved).
+			City capital = p.cities.Find(x => x.IsCapital()) ?? p.cities.FirstOrDefault();
+			if (capital == null
+				|| !segments.TryGetValue(p, out Dictionary<City, TradeNetworkSegment> playerSegments)
+				|| !playerSegments.TryGetValue(c, out TradeNetworkSegment citySegment)
+				|| !playerSegments.TryGetValue(capital, out TradeNetworkSegment capitalSegment)) {
+				return false;
+			}
+			return citySegment == capitalSegment;
 		}
 	}
 }

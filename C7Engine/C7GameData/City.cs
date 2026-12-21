@@ -853,8 +853,7 @@ namespace C7GameData {
 				distanceToPalace = maxD / 4;
 			}
 
-			// TODO: Update this once we track trade networks.
-			bool connectedTocapital = false;
+			bool connectedTocapital = EngineStorage.gameData?.GetTradeNetwork().ConnectedToCapital(owner, this) ?? false;
 			float tradeFactor = connectedTocapital ? 1.0f : 5.0f/4.0f;
 
 			float govtFactor = owner.government.corruptionType switch {
