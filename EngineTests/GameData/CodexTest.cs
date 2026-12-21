@@ -106,6 +106,18 @@ public class CodexTest {
 	}
 
 	[Fact]
+	public void TestWholeLineBraceWithTrailingTabsBecomesHeading() {
+		const string sample = "#GCON_Strengths\nCivilization Strengths\n^{Commercial}\t\t\t\n^Extra commerce.\n";
+
+		Codex codex = Codex.Parse(sample);
+		CodexEntry entry = codex.GetEntry("GCON_Strengths");
+
+		Assert.NotNull(entry);
+		Assert.Contains("## Commercial", entry.Body);
+		Assert.DoesNotContain("**Commercial**", entry.Body);
+	}
+
+	[Fact]
 	public void TestParseMarksEachCaretLineAsNewParagraph() {
 		const string sample = """
 		#BLDG_Barracks
