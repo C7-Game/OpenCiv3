@@ -94,6 +94,44 @@ public class CityTest : MapBase {
 		Assert.Equal(1, city.residents.Count);
 	}
 
+	[Fact]
+	public void SizeOneCityShouldNotStarveToZeroPopulation() {
+		C7GameData.GameData gameData = new();
+		Player player = new();
+		player.government = new Government();
+		player.rules = new() { MaximumLevel1CitySize = 6 };
+		Tile tile = new Tile(ID.None("tile"));
+
+		City city = new City(tile, player, "Gotham", ID.None("city"));
+		city.foodStored = 0;
+		tile.cityAtTile = city;
+		city.residents.Add(new CityResident());
+
+		city.HandleCityGrowth(gameData);
+
+		Assert.Single(city.residents);
+		Assert.Equal(0, city.foodStored);
+	}
+
+	[Fact]
+	public void UnitBuiltInCityStartsWithFullHitPointsIncludingBonus() {
+		ExperienceLevel regular = new("regular", "Regular", baseHitPoints: 3, retreatChance: 0, promotionChance: 0);
+		C7GameData.GameData gameData = new() {
+			defaultExperienceLevel = regular,
+			defaultExperienceLevelKey = regular.key,
+		};
+		Player player = new();
+		Tile tile = new Tile(ID.None("tile"));
+		City city = new City(tile, player, "Gotham", ID.None("city"));
+
+		UnitPrototype tank = new() { name = "Tank", hpBonus = 2 };
+		city.AddUnit(tank, gameData);
+
+		MapUnit unit = Assert.Single(player.units);
+		Assert.Equal(5, unit.maxHitPoints);
+		Assert.Equal(5, unit.hitPointsRemaining);
+	}
+
 	private static Building MakeBuilding(SaveBuilding save, params Resource[] requiredResources) {
 		Building building = new(save, new C7GameData.GameData());
 		building.requiredResources = requiredResources.ToHashSet();
