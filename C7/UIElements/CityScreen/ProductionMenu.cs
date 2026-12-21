@@ -65,26 +65,32 @@ public partial class ProductionMenu : Civ3TextureRect {
 		// We only want clickable behavior, not selectable behavior.
 		tree.ItemSelected += () => {
 			TreeItem ti = tree.GetSelected();
-			ti.Deselect(0);
-			chooseProduction(itemMapping[ti]);
-		};
-
-		tree.ItemMouseSelected += (Vector2 mousePos, long mouseButtonIndex) => {
-			if (mouseButtonIndex != 2) {
+			if (ti == null || !itemMapping.TryGetValue(ti, out IProducible producible)) {
 				return;
 			}
-			TreeItem item = tree.GetSelected();
-			item?.Deselect(0);
+			ti.Deselect(0);
+			chooseProduction(producible);
+		};
+
+		tree.GuiInput += (@event) => {
+			if (@event is not InputEventMouseButton mb || !mb.Pressed || mb.ButtonIndex != MouseButton.Right) {
+				return;
+			}
+			TreeItem item = tree.GetItemAtPosition(tree.GetLocalMousePosition());
+			item ??= tree.GetSelected();
 			if (item == null || !itemMapping.TryGetValue(item, out IProducible producible)) {
 				return;
 			}
+			item.Deselect(0);
 			string key = producible switch {
 				UnitPrototype unit => unit.civilopediaEntry,
 				Building building => building.civilopediaEntry,
+				Inflow inflow => inflow.civilopediaEntry,
 				_ => null
 			};
 			if (!string.IsNullOrWhiteSpace(key)) {
 				PopupOverlay.GetOverlayForNode(this)?.OpenCodex(key);
+				tree.AcceptEvent();
 			}
 		};
 	}

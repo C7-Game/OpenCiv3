@@ -177,6 +177,21 @@ public static class CodexCatalog {
 
 			articles.Add(article);
 		}
+
+		if (kind == BuildingKind.CityImprovement) {
+			HashSet<string> keys = new(articles.Select(a => a.Key), StringComparer.OrdinalIgnoreCase);
+			foreach (Inflow inflow in gameData.Inflows) {
+				if (string.IsNullOrEmpty(inflow.name) || string.IsNullOrWhiteSpace(inflow.civilopediaEntry)
+					|| !keys.Add(inflow.civilopediaEntry)) {
+					continue;
+				}
+
+				CodexArticle article = NewArticle(gameData, inflow.civilopediaEntry, inflow.name);
+				article.Icon = TryLoad(() => LoadPediaIcon(gameData, inflow.civilopediaEntry));
+				article.SmallIcon = TryLoad(() => LoadPediaSmallIcon(gameData, inflow.civilopediaEntry));
+				articles.Add(article);
+			}
+		}
 		return articles;
 	}
 

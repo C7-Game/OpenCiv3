@@ -9975,6 +9975,7 @@
   "inflows": [
     {
       "name": "Wealth",
+      "civilopediaEntry": "BLDG_Wealth",
       "localYield": [
         {
           "yieldType": "commerce",

@@ -192,6 +192,7 @@ public partial class RightClickTileMenu : RightClickMenu {
 			.SelectMany(g => g.OrderBy(u => u.CanTransport() ? int.MinValue : 0))
 			.ToList();
 
+		List<MapUnit> codexUnits = new();
 		foreach (MapUnit unit in playerUnits) {
 			bool isFortified = isUnitFortified(unit, uiUpdatedUnitStates);
 			fortifiedCount += isFortified ? 1 : 0;
@@ -201,10 +202,7 @@ public partial class RightClickTileMenu : RightClickMenu {
 			if (isUnitLoadedOnTransport(unit))
 				ApplyAltItemOverrides(menuItem);
 
-			AddItem($"View Codex entry for {unit.unitType.name}", () => {
-				CloseAndDelete();
-				game.OpenCodex(unit.unitType.civilopediaEntry);
-			});
+			codexUnits.Add(unit);
 		}
 		int unfortifiedCount = playerUnits.Count - fortifiedCount;
 
@@ -268,24 +266,36 @@ public partial class RightClickTileMenu : RightClickMenu {
 			if (tile.cityAtTile == null) {
 				foreach (MapUnit unit in nonPlayerUnits) {
 					AddItem($"{unit.owner.civilization.noun} {unit.Describe()}", null);
-					AddItem($"View Codex entry for {unit.unitType.name}", () => {
-						CloseAndDelete();
-						game.OpenCodex(unit.unitType.civilopediaEntry);
-					});
+					codexUnits.Add(unit);
 				}
 			} else {
 				// TODO: This isn't necessarily the top unit, get that code to an accessible
 				// location and then use it here.
 				MapUnit unit = nonPlayerUnits[0];
 				AddItem($"{unit.owner.civilization.noun} {unit.Describe()}", null);
-				AddItem($"View Codex entry for {unit.unitType.name}", () => {
-					CloseAndDelete();
-					game.OpenCodex(unit.unitType.civilopediaEntry);
-				});
+				codexUnits.Add(unit);
 			}
 
 			if (!nonPlayerUnits[0].owner.isBarbarians)
 				AddItem($"Contact {nonPlayerUnits[0].owner.civilization.name}", contactCiv);
+		}
+
+		HashSet<string> seenCodexKeys = new();
+		bool addedCodexSection = false;
+		foreach (MapUnit unit in codexUnits) {
+			string key = unit.unitType?.civilopediaEntry;
+			if (string.IsNullOrWhiteSpace(key) || !seenCodexKeys.Add(key)) {
+				continue;
+			}
+			if (!addedCodexSection) {
+				AddTreeSeparator();
+				addedCodexSection = true;
+			}
+			string unitName = unit.unitType.name;
+			AddItem($"View Codex entry for {unitName}", () => {
+				CloseAndDelete();
+				game.OpenCodex(key);
+			});
 		}
 	}
 

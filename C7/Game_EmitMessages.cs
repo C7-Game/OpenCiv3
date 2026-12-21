@@ -24,7 +24,7 @@ public partial class Game {
 				if (i > 0) {
 					sb.Append(delimeter).Append(" ");
 				}
-				sb.Append($"[url={trait}][color=Blue]");
+				sb.Append($"[url=GCON_Strengths][color=Blue]");
 				sb.Append(trait);
 				sb.Append("[/color][/url]");
 				sb.Append(" ");

@@ -93,6 +93,7 @@ public partial class PopupOverlay : HBoxContainer {
 	}
 
 	public void OpenCodex(string key = null) {
+		MoveToFront();
 		if (currentChild is CodexPopup codex) {
 			if (!string.IsNullOrWhiteSpace(key) && !codex.NavigateToKey(key)) {
 				codex.ShowBrokenLinkNotice();
@@ -107,6 +108,7 @@ public partial class PopupOverlay : HBoxContainer {
 	}
 
 	private void ShowChild(Control child) {
+		MoveToFront();
 		AddChild(child);
 		currentChild = child;
 		Isolate();
