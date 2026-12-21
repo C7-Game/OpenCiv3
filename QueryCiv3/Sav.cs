@@ -117,6 +117,51 @@ namespace QueryCiv3 {
 			scan += dataLength;
 		}
 
+		// The section headers that can follow the GAME section.
+		private static bool IsSectionHeader(int header) {
+			switch (header) {
+				case 0x454d4147: // GAME
+				case 0x444c5257: // WRLD
+				case 0x454c4954: // TILE
+				case 0x544e4f43: // CONT
+				case 0x4441454c: // LEAD
+				case 0x534c5052: // RPLS
+				case 0x53424941: // AIBS
+				case 0x5054554f: // OUTP
+				case 0x434f4c56: // VLOC
+				case 0x54444152: // RADT
+				case 0x59544943: // CITY
+				case 0x52454550: // PEER
+				case 0x564c4150: // PALV
+				case 0x45544144: // DATE
+				case 0x49474c50: // PLGI
+				case 0x4c534e43: // CNSL
+				case 0x52545554: // TUTR
+				case 0x58584146: // FAXX
+				case 0x54534948: // HIST
+				case 0x54494e55: // UNIT
+				case 0x47505443: // CTPG
+				case 0x594e4c43: // CLNY
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		// Byte length of the arrays that follow the GAME struct.
+		private int GameArrayByteLength() {
+			int bytes = Game.NumberOfContinents * 4;   // CitiesPerContinent
+			bytes += Bic.Tech.Length * 4;              // KnownTechFlags
+			bytes += Bic.Bldg.Length * 4;              // GreatWonderCityIDs
+			bytes += Bic.Bldg.Length * 1;              // GreatWondersBuilt
+			bytes += Bic.Bldg.Length * 4;              // BuildingData1
+			bytes += Bic.Bldg.Length * 4;              // BuildingData2
+			bytes += Bic.Prto.Length * 4;              // PrototypeStrategy1
+			bytes += Bic.Prto.Length * 4;              // PrototypeStrategy2
+			bytes += Bic.Tech.Length * 4;              // TechData
+			return bytes;
+		}
+
 		public unsafe void Load(byte[] savBytes) {
 			Sav = new Civ3File(savBytes);
 			// Load in any biq sections contained in Sav file, overwriting existing biq sections:
@@ -135,7 +180,48 @@ namespace QueryCiv3 {
 					// Switching off of these hex values is substantially faster than string switching, but comes at the expense of readability
 					switch (*header) {
 						case 0x454d4147: // GAME
-							Copy(ref Game);
+							Copy(ref Game); {
+								// The fixed-size GAME struct in this file format is not
+								// always the same length as the C# struct: the on-disk
+								// size is recorded in Game.Length, and the tail of the
+								// struct grew between save format versions.
+								//
+								// Rather than hardcoding a size, work out where the
+								// section ends by checking which candidate offset
+								// lands on a valid following section header.
+								int[] candidateStructSizes = { sizeof(GAME), Game.Length };
+								byte* sectionStart = scan;
+								byte* arraysStart = null;
+
+								foreach (int structSize in candidateStructSizes) {
+									if (structSize <= 0) {
+										continue;
+									}
+
+									// Where the arrays would start if the on-disk
+									// struct were `structSize` bytes.
+									byte* candidate = sectionStart + (structSize - sizeof(GAME));
+									byte* afterArrays = candidate + GameArrayByteLength();
+									if (afterArrays + 4 > end) {
+										continue;
+									}
+
+									int candidateHeader = *(int*)afterArrays;
+									if (IsSectionHeader(candidateHeader)) {
+										arraysStart = candidate;
+										break;
+									}
+								}
+
+								if (arraysStart == null) {
+									// No candidate landed on a header; keep the
+									// default layout and let the normal error
+									// handling report the problem.
+									arraysStart = sectionStart;
+								}
+
+								scan = arraysStart;
+							}
 							CopyArray(ref CitiesPerContinent, Game.NumberOfContinents);
 							CopyArray(ref KnownTechFlags, Bic.Tech.Length);
 							CopyArray(ref GreatWonderCityIDs, Bic.Bldg.Length);
