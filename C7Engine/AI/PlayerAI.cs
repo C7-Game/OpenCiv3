@@ -169,10 +169,12 @@ namespace C7Engine {
 
 		public static UnitAI GetAIForUnit(MapUnit unit, Player player) {
 			//figure out an AI behavior
-			//TODO: Use strategies, not names
-			if (unit.unitType.name == "Settler") {
+			//Use the unit's capabilities rather than its name, so that modded
+			//units with the BuildCity or Automate action are handled the same
+			//way the vanilla units are.
+			if (unit.unitType.isSettler) {
 				return new SettlerAI(SettlerAI.MakeAiData(unit, player));
-			} else if (unit.unitType.name == "Worker") {
+			} else if (unit.unitType.isWorker) {
 				return new WorkerAI(WorkerAI.MakeAiData(unit, player));
 			} else if (unit.location.cityAtTile != null && unit.CanDefendOnLand() && unit.location.unitsOnTile.Count(u => u.CanDefendOnLand() && u != unit) == 0) {
 				return new DefenderAI(DefenderAI.MakeAiDataForDefendInPlace(unit, player));
