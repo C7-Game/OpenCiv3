@@ -105,7 +105,12 @@ namespace C7Engine {
 			// chance to configure themselves without wasting a turn.
 			// Finally reorder so that the workers are last, so in case a settler builds a new city,
 			// they move to terraform a tile instead of wasting a turn (especially in the very first round in a new game).
-			player.units.OrderBy(x => x.unitType.isSettler).ThenBy(x => x.unitType.isWorker);
+			// Copy into an array to avoid collection-was-modified exceptions as
+			// units are built or destroyed during the loop below.
+			MapUnit[] orderedUnits = player.units
+				.OrderBy(x => x.unitType.isSettler)
+				.ThenBy(x => x.unitType.isWorker)
+				.ToArray();
 
 			// Any time we have an unescorted settler, wake up any other units
 			// on the same tile to force us to re-evaluate whether they should
@@ -119,8 +124,8 @@ namespace C7Engine {
 				}
 			}
 
-			// Do things with units. Copy into an array first to avoid collection-was-modified exception
-			foreach (MapUnit unit in player.units.ToArray()) {
+			// Do things with units.
+			foreach (MapUnit unit in orderedUnits) {
 				// Don't waste time recalculating behaviors for fortified units.
 				// This means we'll have to unfortify all our units after
 				// interesting events like war declarations, but this seems like

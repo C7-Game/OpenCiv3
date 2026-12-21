@@ -397,7 +397,11 @@ namespace C7GameData {
 
 			// Handle the city starving.
 			if (foodStored < 0) {
-				RemoveLastCitizen();
+				// A city never starves below size 1, otherwise we'd be left with
+				// an empty city that still exists on the map.
+				if (residents.Count > 1) {
+					RemoveLastCitizen();
+				}
 				foodStored = 0;
 				return;
 			}
@@ -792,6 +796,8 @@ namespace C7GameData {
 			MapUnit newUnit = proto.GetInstance(gameData.GenerateID(proto.name), proto, owner, location: location);
 			newUnit.experienceLevelKey = gameData.defaultExperienceLevelKey;
 			newUnit.experienceLevel = gameData.defaultExperienceLevel;
+			// Start at full health, including the unit type's HP bonus.
+			newUnit.hitPointsRemaining = newUnit.maxHitPoints;
 
 			location.unitsOnTile.Add(newUnit);
 			gameData.mapUnits.Add(newUnit);
