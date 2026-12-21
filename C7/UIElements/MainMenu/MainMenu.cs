@@ -175,13 +175,18 @@ public partial class MainMenu : Node {
 		Util.Civ3Root = path;
 		C7Settings.SetValue(C7Settings.Locations.SectionName, C7Settings.Locations.Civ3InstallDir, path);
 		C7Settings.SaveSettings();
-		// This function should only be reachable if DisplayTitleScreen failed on previous runs, so should be OK to run here
-		DisplayTitleScreen();
+		// Rebuild the scene rather than just refreshing visibility. The menu
+		// buttons load their textures in _Ready, which failed when no Civ3 data
+		// was available, and _Ready does not run again on the existing nodes.
+		GetTree().ReloadCurrentScene();
 	}
 
 	private void UseStandaloneModePressed() {
 		Global.ActivateGameMode(GamePaths.standalone);
-		DisplayTitleScreen();
+		// Same reason as above: the existing buttons were built with the civ3
+		// texture config and failed without Civ3 data. Reloading rebuilds them
+		// with the standalone (png) textures.
+		GetTree().ReloadCurrentScene();
 	}
 
 	private void PlayMusic() {

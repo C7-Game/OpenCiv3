@@ -38,24 +38,30 @@ public partial class Credits : Node2D {
 	}
 
 	private void LoadCreditsText() {
+		// Do not use paths relative to the process working directory. A macOS
+		// app started from Finder has a working directory of "/", so relative
+		// paths point at the filesystem root instead of the game folder.
+		string textDir = System.IO.Path.Combine(GamePaths.BaseDir, "Text");
+
 		try {
-			creditsText = System.IO.File.ReadAllText("./Text/credits.txt");
+			creditsText = System.IO.File.ReadAllText(System.IO.Path.Combine(textDir, "credits.txt"));
 		} catch (System.Exception ex) {
 			log.Error(ex, "Failed to read from credits.txt!");
 		}
 		try {
-			assetCreditsText = System.IO.File.ReadAllText("./Text/asset_credits.md");
+			assetCreditsText = System.IO.File.ReadAllText(System.IO.Path.Combine(textDir, "asset_credits.md"));
 		} catch (System.Exception ex) {
 			log.Warning(ex, "Failed to read from asset_credits.md!");
 		}
 		try {
-			licencesText = System.IO.File.ReadAllText("../NOTICE.md");
+			licencesText = System.IO.File.ReadAllText(System.IO.Path.Combine(textDir, "NOTICE.md"));
 		} catch (System.Exception ex) {
-			log.Warning(ex, "Failed to read from ../NOTICE.md!");
+			log.Warning(ex, "Failed to read from Text/NOTICE.md!");
 			try {
-				licencesText = System.IO.File.ReadAllText("./Text/NOTICE.md");
+				// The editor keeps NOTICE.md at the repository root.
+				licencesText = System.IO.File.ReadAllText(System.IO.Path.Combine(GamePaths.BaseDir, "..", "NOTICE.md"));
 			} catch (System.Exception ex2) {
-				log.Warning(ex2, "Failed to read from ./Text/NOTICE.md!");
+				log.Warning(ex2, "Failed to read from ../NOTICE.md!");
 			}
 		}
 		try {
