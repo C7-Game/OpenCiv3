@@ -92,7 +92,7 @@ public partial class CulturalAdvisor : Control {
 	void SelectCity(int cityIndex) {
 		City cityToShow = data.SelectCity(cityIndex);
 		if (cityToShow is not null) {
-			ShowCityScreen(cityToShow);
+			SignalShowCityScreen(cityToShow);
 
 		} else {
 			ShowSelectedCity(cityIndex);
@@ -114,7 +114,7 @@ public partial class CulturalAdvisor : Control {
 		}
 	}
 
-	void ShowCityScreen(City city) {
+	void SignalShowCityScreen(City city) {
 		GetParent<Advisors>().Hide();
 		EmitSignal(SignalName.ShowCityScreen, new ParameterWrapper<City>(city));
 	}
