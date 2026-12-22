@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace C7GameData.Advisors;
 
-public class CulturalScene(GameData data) {
+public class CulturalData(GameData data) {
 
 	public string TotalCulture { get; private set; }
 	public string Date { get; private set; }
@@ -63,7 +63,7 @@ public class CulturalScene(GameData data) {
 			Building building = cityBuilding.building;
 			Buildings.Add(new(
 				building,
-			 	building.name,
+			 	$"{building.name} of {city.name}",
 				gameData.timeOptions.GetDisplayTimeFromRaw(cityBuilding.year),
 			 	cityBuilding.totalCulture.ToString(),
 				building.IsGreatWonder() || building.isSmallWonder));

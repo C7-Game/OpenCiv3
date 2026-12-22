@@ -7,12 +7,12 @@ using Xunit;
 
 namespace EngineTests.GameData.Advisors;
 
-public class CulturalSceneTest {
-	public CulturalSceneTest() {
+public class CulturalDataTest {
+	public CulturalDataTest() {
 		SaveGameFixture fixture = new();
 		gameData = fixture.saveGame.ToGameData(fixture.behaviors);
 		EngineStorage.InitializeGameDataForTests(gameData);
-		scene = new CulturalScene(gameData);
+		scene = new CulturalData(gameData);
 	}
 
 	[Fact]
@@ -32,10 +32,10 @@ public class CulturalSceneTest {
 		scene.Load();
 		scene.SelectCity(1);
 		Assert.Equal(4, scene.Buildings.Count);
-		AssertBuildingRow(0, "1,Library,3500 BC,123,False");
-		AssertBuildingRow(1, "2,Temple,150 BC,456,False");
-		AssertBuildingRow(2, "3,Magic Barn,300 AD,789,True");
-		AssertBuildingRow(3, "4,Great Garage,1250 AD,3000,True");
+		AssertBuildingRow(0, "1,Library of Calgary,3500 BC,123,False");
+		AssertBuildingRow(1, "2,Temple of Calgary,150 BC,456,False");
+		AssertBuildingRow(2, "3,Magic Barn of Calgary,300 AD,789,True");
+		AssertBuildingRow(3, "4,Great Garage of Calgary,1250 AD,3000,True");
 	}
 
 	[Fact]
@@ -46,9 +46,9 @@ public class CulturalSceneTest {
 		scene.SelectCity(1);
 		AssertCityRow(1, "Calgary,9,90,1,6,3,3");
 		Assert.Equal(3, scene.Buildings.Count);
-		AssertBuildingRow(0, "1,Library,3500 BC,123,False");
-		AssertBuildingRow(1, "2,Temple,150 BC,456,False");
-		AssertBuildingRow(2, "3,Magic Barn,300 AD,789,True");
+		AssertBuildingRow(0, "1,Library of Calgary,3500 BC,123,False");
+		AssertBuildingRow(1, "2,Temple of Calgary,150 BC,456,False");
+		AssertBuildingRow(2, "3,Magic Barn of Calgary,300 AD,789,True");
 	}
 
 	[Fact]
@@ -85,12 +85,12 @@ public class CulturalSceneTest {
 	}
 
 	void AssertCityRow(int index, string row) {
-		CulturalScene.CityRow city = scene.Cities[index];
+		CulturalData.CityRow city = scene.Cities[index];
 		Assert.Equal(row, $"{city.Name},{city.Culture},{city.ProgressPercent},{city.Influence},{city.Rating},{city.Improvements},{city.Wonders}");
 	}
 
 	void AssertBuildingRow(int index, string row) {
-		CulturalScene.BuildingRow building = scene.Buildings[index];
+		CulturalData.BuildingRow building = scene.Buildings[index];
 		Assert.Equal(row, $"{building.Building.iconRowIndex},{building.Name},{building.Date},{building.Culture},{building.IsWonder}");
 	}
 
@@ -131,7 +131,7 @@ public class CulturalSceneTest {
 
 	public City ShowCity { get; set; }
 
-	readonly CulturalScene scene;
+	readonly CulturalData scene;
 	readonly C7GameData.GameData gameData;
 	readonly Tech obsoletingTech = new() {id = ID.FromString("tech-1") };
 }

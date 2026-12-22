@@ -1,0 +1,90 @@
+[gd_scene load_steps=6 format=3 uid="uid://4ne4coslyck8"]
+
+[ext_resource type="Script" uid="uid://bu0bsy76tobr2" path="res://UIElements/Advisors/CulturalCityRow.cs" id="1_i1qw4"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_c1awi"]
+font_size = 14
+font_color = Color(0.5, 0.5, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_qlwba"]
+font_size = 14
+font_color = Color(0.7, 0.13, 0.13, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c1awi"]
+bg_color = Color(0.905882, 0.870588, 0.807843, 1)
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.687215, 0.687215, 0.687215, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qlwba"]
+bg_color = Color(0.839216, 0.745098, 0.576471, 1)
+border_width_top = 1
+border_color = Color(0.687215, 0.687215, 0.687215, 1)
+
+[node name="CulturalCityRow" type="VBoxContainer" node_paths=PackedStringArray("cityButton", "cityCulture", "cityInfluence", "cityRating", "cityImprovements", "cityWonders", "cityProgress")]
+theme_override_constants/separation = 2
+script = ExtResource("1_i1qw4")
+cityButton = NodePath("CityText/CityButton")
+cityCulture = NodePath("CityText/CityCulture")
+cityInfluence = NodePath("CityText/CityInfluence")
+cityRating = NodePath("CityText/CityRating")
+cityImprovements = NodePath("CityText/CityImprovements")
+cityWonders = NodePath("CityText/CityWonders")
+cityProgress = NodePath("CityProgress")
+
+[node name="CityText" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="CityButton" type="Button" parent="CityText"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+alignment = 0
+text_overrun_behavior = 3
+
+[node name="CityCulture" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityInfluence" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(87, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityRating" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CityEqual" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+horizontal_alignment = 1
+text = "="
+
+[node name="CityImprovements" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_c1awi")
+horizontal_alignment = 1
+
+[node name="CityPlus" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+text = "+"
+
+[node name="CityWonders" type="Label" parent="CityText"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+label_settings = SubResource("LabelSettings_qlwba")
+horizontal_alignment = 1
+
+[node name="CityProgress" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(100, 15)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_c1awi")
+theme_override_styles/fill = SubResource("StyleBoxFlat_qlwba")
+step = 1.0
+show_percentage = false
