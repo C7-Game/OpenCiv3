@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using C7.Textures;
 using C7Engine;
-using C7Engine.GameAction;
 using C7GameData;
+using C7GameData.Advisors;
 using Godot;
 using Vector2 = Godot.Vector2;
 
 [GlobalClass]
 [Tool]
-public partial class ForeignAdvisor : Control, IForeignView {
+public partial class ForeignAdvisor : Control {
 
 	[Export] TextureRect background;
 	[Export] TextureButton navBarButton;
@@ -27,7 +27,7 @@ public partial class ForeignAdvisor : Control, IForeignView {
 	private Label _dialogBoxLabel;
 
 	List<VBoxContainer> heads;
-	ForeignPresenter presenter;
+	ForeignData data;
 
 	public ForeignAdvisor() {
 		MouseFilter = MouseFilterEnum.Stop;
@@ -104,31 +104,29 @@ public partial class ForeignAdvisor : Control, IForeignView {
 			// TODO: Choose advisor head
 			_advisorHead.Texture = AdvisorHead.GetPopupImage(AdvisorHead.Advisor.Foreign, AdvisorHead.Mood.Happy, player.EraIndex());
 
-			presenter ??= new ForeignPresenter(gameData, this);
-			presenter.SelectLeader(0);
+			data ??= new ForeignData(gameData);
+			SelectLeader(0);
 		});
 	}
 
-	List<ForeignLeader> IForeignView.Leaders {
-		set {
-			int index = 0;
-			foreach (ForeignLeader leader in value) {
-				if (heads.Count <= index) {
-					// if needed, add a new leader head
-					heads.Add((VBoxContainer)heads[0].Duplicate());
-					background.AddChild(heads[index]);
-					SetButtonPressed(index);
-				}
-				ShowLeader(heads[index], leader);
-				index++;
+	void SelectLeader(int selectedLeader) {
+		int index = 0;
+		foreach (ForeignData.Leader leader in data.Leaders()) {
+			if (heads.Count <= index) {
+				// if needed, add a new leader head
+				heads.Add((VBoxContainer)heads[0].Duplicate());
+				background.AddChild(heads[index]);
+				SetButtonPressed(index);
 			}
-
-			// hide any extras
-			while (index < heads.Count) heads[index++].Visible = false;
+			ShowLeader(heads[index], leader, index == selectedLeader);
+			index++;
 		}
+
+		// hide any extras
+		while (index < heads.Count) heads[index++].Visible = false;
 	}
 
-	static void ShowLeader(VBoxContainer leaderBox, ForeignLeader leader) {
+	static void ShowLeader(VBoxContainer leaderBox, ForeignData.Leader leader, bool isSelected) {
 		// position the box based on the calculated factors
 		leaderBox.OffsetLeft = 95f + 500f * leader.XFactor;
 		leaderBox.OffsetTop = 85f + 450f * leader.YFactor;
@@ -146,7 +144,7 @@ public partial class ForeignAdvisor : Control, IForeignView {
 
 		// create button images
 		Image normal = Image.CreateEmpty(126, 126, false, head.GetFormat());
-		if (leader.Selected) {
+		if (isSelected) {
 			// There may be a better way to do this.  We want the civ color as a background.
 			// So we load an image with a default color and then change each pixel.
 			normal = TextureLoader.Load("advisors.foreign.leaderbackground").GetImage();
@@ -163,7 +161,7 @@ public partial class ForeignAdvisor : Control, IForeignView {
 
 		leaderBox.GetChild<TextureButton>(0).TextureNormal = ImageTexture.CreateFromImage(normal);
 		leaderBox.GetChild<TextureButton>(0).TextureHover = ImageTexture.CreateFromImage(hover);
-		leaderBox.GetChild<TextureButton>(0).Disabled = leader.Selected;
+		leaderBox.GetChild<TextureButton>(0).Disabled = isSelected;
 
 		leaderBox.GetChild<Label>(1).Text = leader.Name;
 		leaderBox.GetChild<Label>(1).AddThemeColorOverride("font_color", civColor.Darkened(.4f));
@@ -172,6 +170,6 @@ public partial class ForeignAdvisor : Control, IForeignView {
 	}
 
 	void SetButtonPressed(int index) {
-		heads[index].GetChild<TextureButton>(0).Pressed += () => presenter.SelectLeader(index);
+		heads[index].GetChild<TextureButton>(0).Pressed += () => SelectLeader(index);
 	}
 }

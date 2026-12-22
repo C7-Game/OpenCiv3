@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using C7GameData;
 
-namespace C7Engine.GameAction;
+namespace C7GameData.Advisors;
 
-public class ForeignPresenter(GameData gameData, IForeignView view) {
+public class ForeignData(GameData gameData) {
 
-	public void SelectLeader(int selection) {
+	public record Leader(Player Player, float XFactor, float YFactor, string Name);
+
+	public List<ForeignData.Leader> Leaders() {
 		List<Player> players = [ ..gameData.players.Where(p => !p.isBarbarians)];
 		int count = players.Count;
-		List<ForeignLeader> leaders = [];
+		List<ForeignData.Leader> leaders = [];
 		for (int index = 0; index < count; index++) {
 			Player player = players[index];
 			if (!IsKnown(players[0], player)) continue;
@@ -18,10 +19,9 @@ public class ForeignPresenter(GameData gameData, IForeignView view) {
 			leaders.Add(new(
 				player,
 			 	.5f + .5f * MathF.Sin(angle), .5f - .5f * MathF.Cos(angle),
-				$"{player.civilization.leader} of {player.civilization.name}",
-			 	leaders.Count == selection));
+				$"{player.civilization.leader} of {player.civilization.name}"));
 		}
-		view.Leaders = leaders;
+		return leaders;
 	}
 
 	static bool IsKnown(Player human, Player other) {
@@ -30,5 +30,4 @@ public class ForeignPresenter(GameData gameData, IForeignView view) {
 	}
 
 	readonly GameData gameData = gameData;
-	readonly IForeignView view = view;
 }
