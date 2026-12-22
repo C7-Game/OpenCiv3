@@ -1,0 +1,47 @@
+[gd_scene load_steps=3 format=3 uid="uid://ji3qcoes0wes"]
+
+[ext_resource type="Script" uid="uid://dacy5m3jsysyc" path="res://UIElements/Advisors/CulturalBuildingRow.cs" id="1_h2r7o"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_small"]
+font_size = 11
+font_color = Color(0, 0, 0, 1)
+
+[node name="CulturalBuildingRow" type="HBoxContainer" node_paths=PackedStringArray("buildingIcon", "buildingName", "buildingDate", "buildingCulture")]
+buildingIcon = NodePath("BuildingIcon")
+buildingName = NodePath("BuildingText/BuildingName")
+buildingDate = NodePath("BuildingText/BuildingDate")
+buildingCulture = NodePath("BuildingText/BuildingCulture/CultureValue")
+theme_override_constants/separation = 8
+script = ExtResource("1_h2r7o")
+
+[node name="BuildingIcon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BuildingText" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/separation = -3
+
+[node name="BuildingName" type="Label" parent="BuildingText"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
+text_overrun_behavior = 3
+
+[node name="BuildingDate" type="Label" parent="BuildingText"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
+
+[node name="BuildingCulture" type="HBoxContainer" parent="BuildingText"]
+layout_mode = 2
+
+[node name="CultureHeading" type="Label" parent="BuildingText/BuildingCulture"]
+layout_mode = 2
+text = "Total Culture: "
+label_settings = SubResource("LabelSettings_small")
+
+[node name="CultureValue" type="Label" parent="BuildingText/BuildingCulture"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_small")
