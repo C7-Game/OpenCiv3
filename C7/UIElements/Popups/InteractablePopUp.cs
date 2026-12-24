@@ -58,4 +58,5 @@ public class LineEditComponent {
 	public string label;
 	public string placeholderText;
 	public Action<string> callback;
+	public int maxTextLength;
 }

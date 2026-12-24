@@ -171,6 +171,7 @@ public partial class InteractablePopUpController : Control {
 
 			this.lineEditLabel.Text = value.lineEditComponent.label;
 			this.lineEdit.Text = value.lineEditComponent.placeholderText;
+			lineEdit.MaxLength = value.lineEditComponent.maxTextLength;
 			this.lineEdit.SelectAll();
 			this.lineEdit.GrabFocus();
 		}

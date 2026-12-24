@@ -682,6 +682,7 @@ public partial class Game {
 				"Name this town?",
 				"Name:",
 				msg.nextCityName,
+				23,
 				callback: OnBuildCity,
 				Advisor.Culture,
 				Mood.Happy,
