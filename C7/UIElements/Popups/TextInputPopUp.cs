@@ -10,7 +10,7 @@ public class TextInputPopUp : InteractablePopUp {
 	private ILogger log = LogManager.ForContext<TextInputPopUp>();
 
 	public TextInputPopUp(
-		ID controllerId, string header, string label, string text, Action<string> callback,
+		ID controllerId, string header, string label, string text, int maxTextLength, Action<string> callback,
 		Advisor advisor, Mood mood, int hSize = 550,
 		LayoutPreset layoutPreset = DEFAULT_LAYOUT_PRESET, Margins margins = null)
 		: base(controllerId, header, layoutPreset, margins) {
@@ -22,7 +22,8 @@ public class TextInputPopUp : InteractablePopUp {
 		this.lineEditComponent = new LineEditComponent() {
 			label = label,
 			placeholderText = text,
-			callback = callback
+			callback = callback,
+			maxTextLength = maxTextLength
 		};
 
 		this.hasConfirm = true;
