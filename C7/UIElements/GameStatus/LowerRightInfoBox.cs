@@ -256,7 +256,9 @@ public partial class LowerRightInfoBox : Civ3TextureRect {
 			scienceProgress.SetTextAndCenterLabel(player.SummarizeScience(gD)).AddXOffset(extraXOffset);
 
 			// Civ and government.
-			civAndGovt.SetTextAndCenterLabel($"{player.civilization.name} - {player.government.name} (5.5.0)").AddXOffset(extraXOffset);
+			civAndGovt
+				.SetTextAndCenterLabel($"{player.civilization.name} - {player.government.name} ({player.taxRate}.{player.scienceRate}.{player.luxuryRate})")
+				.AddXOffset(extraXOffset);
 		});
 
 		base._Process(delta);
