@@ -23,6 +23,25 @@ public partial class Civ3FileDialog : FileDialog {
 
 		Global = GetNode<GlobalSingleton>("/root/GlobalSingleton");
 		FileSelected += OnFileSelected;
+
+		// In save mode, Godot's FileDialog clears the file name when a
+		// directory is clicked (unless the name matches an existing file in
+		// the current directory). Restore the name so navigating directories
+		// doesn't lose it. Godot handles the selection deferred, so capture
+		// the name now and restore it after Godot has run.
+		if (GetVBox().FindChildren("*", nameof(Tree), true, false) is [Tree tree, ..]) {
+			tree.CellSelected += () => {
+				string fileName = GetLineEdit().Text;
+				Callable.From(() => RestoreFileName(fileName)).CallDeferred();
+			};
+		}
+	}
+
+	private void RestoreFileName(string fileName) {
+		LineEdit lineEdit = GetLineEdit();
+		if (FileMode == FileModeEnum.SaveFile && lineEdit.Text == "" && !string.IsNullOrEmpty(fileName)) {
+			lineEdit.Text = fileName;
+		}
 	}
 
 	public void SetDirectoryForLoading(string absoluteDir) {
