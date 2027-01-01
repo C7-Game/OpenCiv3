@@ -3,6 +3,8 @@ using C7.Textures;
 using C7GameData;
 using Godot;
 
+namespace C7.UIElements.MiniMap;
+
 public abstract class MiniMapLayer {
 	public virtual void Configure(GameData gD) { }
 	public virtual void DrawTile(Image mapImage, Tile tile, int x, int y) { }

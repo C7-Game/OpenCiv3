@@ -2,6 +2,8 @@ using C7Engine;
 using C7GameData;
 using Godot;
 
+namespace C7.UIElements.MiniMap;
+
 public partial class MiniMapFrame : TextureRect {
 	private TextureRect mapFrameRect;
 
@@ -35,20 +37,30 @@ public partial class MiniMapFrame : TextureRect {
 		AddLines();
 	}
 
-	void AddLines() {
-		for (var i = 0; i < 4; i++) {
-			var line = new Line2D {
-				Closed = true,
-				Width = 1,
-				DefaultColor = Colors.White,
-				Visible = false,
-				ZIndex = 100,
-			};
-			for (var j = 0; j < 4; j++) {
-				line.AddPoint(new Vector2(0, 0));
-			}
-			mapTextureRect.AddChild(line);
+	/// We draw 1-4 rectangles, depending on view position, each made up of four points.
+	public const int NumRectangles = 4;
+	private const int NumEdgesPerRectangle = 4;
+
+	/// Here we set things up so all 16 segments are prepared, but invisible.
+	private void AddLines() {
+		for (int i = 0; i < NumRectangles; i++) {
+			Line2D rectangle = AddRectangle();
+			mapTextureRect.AddChild(rectangle);
 		}
+	}
+
+	private static Line2D AddRectangle() {
+		Line2D line = new() {
+			Closed = true,
+			Width = 1,
+			DefaultColor = Colors.White,
+			Visible = false,
+			ZIndex = 100,
+		};
+		for (int j = 0; j < NumEdgesPerRectangle; j++) {
+			line.AddPoint(new Vector2(0, 0));
+		}
+		return line;
 	}
 
 	public Line2D GetLine(int i) {

@@ -3,6 +3,7 @@ using System;
 using C7.Map;
 using Godot;
 using C7GameData;
+using C7.UIElements.MiniMap;
 
 namespace C7GameData {
 	public enum CameraPosition {

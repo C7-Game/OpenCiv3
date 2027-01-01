@@ -1,8 +1,10 @@
 using System.Collections.Generic;
-using Godot;
-using C7GameData;
-using Serilog;
 using C7Engine;
+using C7GameData;
+using Godot;
+using Serilog;
+
+namespace C7.UIElements.MiniMap;
 
 [GlobalClass]
 [Tool]
