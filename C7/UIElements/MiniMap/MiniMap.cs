@@ -1,8 +1,10 @@
 using System.Collections.Generic;
-using Godot;
-using C7GameData;
-using Serilog;
 using C7Engine;
+using C7GameData;
+using Godot;
+using Serilog;
+
+namespace C7.UIElements.MiniMap;
 
 [GlobalClass]
 [Tool]
@@ -66,8 +68,7 @@ public partial class MiniMap : Control {
 
 			// Draw the viewport bounds as a rectangle
 			if (mapView != null) {
-				var vr = mapView.getVisibleRegion();
-				controls.DrawBounds(mapImage, map, vr);
+				MiniMapControls.DrawBounds(frame, map, mapView);
 			}
 
 			// Render the image

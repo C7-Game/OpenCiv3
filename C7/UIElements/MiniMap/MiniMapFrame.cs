@@ -2,6 +2,8 @@ using C7Engine;
 using C7GameData;
 using Godot;
 
+namespace C7.UIElements.MiniMap;
+
 public partial class MiniMapFrame : TextureRect {
 	private TextureRect mapFrameRect;
 
@@ -10,7 +12,7 @@ public partial class MiniMapFrame : TextureRect {
 	private ImageTexture mapTexture;
 
 	private Vector2I miniMapFrameSize = new (280, 130);
-	private Vector2I miniMapSize = new (229, 105);
+	public Vector2I miniMapSize = new (229, 105);
 	private Vector2I frameOffset = new (7, -12 + -10); // overall control has 10px boundary, adjust for VP
 	private Vector2I mapOffset = new (25, -13); // offset inside the frame
 	private Vector2I clickOffset = new (15, 0); // offset delta?
@@ -32,6 +34,37 @@ public partial class MiniMapFrame : TextureRect {
 		mapTextureRect = new TextureRect();
 		mapTextureRect.SetSize(miniMapSize);
 		AddChild(mapTextureRect);
+		AddLines();
+	}
+
+	/// We draw 1-4 rectangles, depending on view position, each made up of four points.
+	public const int NumRectangles = 4;
+	private const int NumEdgesPerRectangle = 4;
+
+	/// Here we set things up so all 16 segments are prepared, but invisible.
+	private void AddLines() {
+		for (int i = 0; i < NumRectangles; i++) {
+			Line2D rectangle = AddRectangle();
+			mapTextureRect.AddChild(rectangle);
+		}
+	}
+
+	private static Line2D AddRectangle() {
+		Line2D line = new() {
+			Closed = true,
+			Width = 1,
+			DefaultColor = Colors.White,
+			Visible = false,
+			ZIndex = 100,
+		};
+		for (int j = 0; j < NumEdgesPerRectangle; j++) {
+			line.AddPoint(new Vector2(0, 0));
+		}
+		return line;
+	}
+
+	public Line2D GetLine(int i) {
+		return mapTextureRect.GetChild<Line2D>(i);
 	}
 
 	public override void _Ready() {

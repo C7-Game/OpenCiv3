@@ -61,6 +61,8 @@ jobs:
         path: |
           EngineTests/TestResults/**/*.dmp
           EngineTests/TestResults/**/*.xml
+          UITests/TestResults/**/*.dmp
+          UITests/TestResults/**/*.xml
     - name: Verify formatting (`run dotnet format C7/C7.sln whitespace` to fix)
       run: |
         dotnet format C7/C7.sln whitespace --verify-no-changes
@@ -114,6 +116,8 @@ jobs:
         path: |
           EngineTests/TestResults/**/*.dmp
           EngineTests/TestResults/**/*.xml
+          UITests/TestResults/**/*.dmp
+          UITests/TestResults/**/*.xml
     - name: Verify formatting (`run dotnet format C7/C7.sln whitespace` to fix)
       run: |
         dotnet format C7/C7.sln whitespace --verify-no-changes
@@ -170,6 +174,8 @@ jobs:
         path: |
           EngineTests/TestResults/**/*.dmp
           EngineTests/TestResults/**/*.xml
+          UITests/TestResults/**/*.dmp
+          UITests/TestResults/**/*.xml
     - name: Verify formatting (`run dotnet format C7/C7.sln whitespace` to fix)
       run: |
         dotnet format C7/C7.sln whitespace --verify-no-changes
