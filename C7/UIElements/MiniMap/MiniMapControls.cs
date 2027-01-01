@@ -12,7 +12,7 @@ public partial class MiniMapControls : Control {
 	public static void DrawBounds(MiniMapFrame frame, GameMap map, MapView view) {
 
 		var rectangle_lines =
-			MiniMapBounds.Generate(
+			MiniMapBoundsCalculator.Generate(
 				new Size(frame.miniMapSize.X, frame.miniMapSize.Y),
 			 	new Size(map.numTilesWide, map.numTilesTall),
 				new Rectangle(

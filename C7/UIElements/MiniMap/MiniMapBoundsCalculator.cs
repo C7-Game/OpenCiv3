@@ -4,7 +4,7 @@ using System.Drawing;
 
 namespace C7Engine.GameAction;
 
-public class MiniMapBounds {
+public class MiniMapBoundsCalculator {
 
 	// generate a list of rectangles to show the current visible area on the mini map
 	public static List<Point[]> Generate(Size miniMapSize, Size gameMapSize, Rectangle visibleArea, bool wrapHorizontal, bool wrapVertical) {
@@ -51,9 +51,14 @@ public class MiniMapBounds {
 	// make rectangles from the sets of edges
 	static List<Point[]> ListRectangles(int[] tops, int[] bottoms, int[] lefts, int[] rights) {
 		var list = new List<Point[]>();
-		for (var i = 0; i < lefts.Length; i++) {
-			for (var j = 0; j < tops.Length; j++) {
-				list.Add([new(lefts[i], tops[j]), new(rights[i], tops[j]), new(rights[i], bottoms[j]), new(lefts[i], bottoms[j])]);
+		for (int i = 0; i < lefts.Length; i++) {
+			for (int j = 0; j < tops.Length; j++) {
+				list.Add([
+					new(lefts[i], tops[j]),
+					new(rights[i], tops[j]),
+					new(rights[i], bottoms[j]),
+					new(lefts[i], bottoms[j])
+				]);
 			}
 		}
 		return list;
