@@ -25,9 +25,8 @@
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.61" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\C7Engine\C7Engine.csproj" />
-    <ProjectReference Include="..\C7\C7.csproj" />
-    <ProjectReference Include="..\ConvertCiv3Media\ConvertCiv3Media.csproj" />
+    <ProjectReference Include="..\..\src\C7Engine\C7Engine.csproj" />
+    <ProjectReference Include="..\..\src\ConvertCiv3Media\ConvertCiv3Media.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -3,25 +3,23 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29609.76
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "C7", "C7.csproj", "{5DF4328C-C326-46C6-8718-320FF6071871}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "C7", "src\C7\C7.csproj", "{5DF4328C-C326-46C6-8718-320FF6071871}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "C7Engine", "..\C7Engine\C7Engine.csproj", "{FD440E96-DAB8-48DF-85FD-72F75384CA62}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "C7Engine", "src\C7Engine\C7Engine.csproj", "{FD440E96-DAB8-48DF-85FD-72F75384CA62}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConvertCiv3Media", "..\ConvertCiv3Media\ConvertCiv3Media.csproj", "{A1DD1E87-6D05-49CA-8B41-5404D3727174}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConvertCiv3Media", "src\ConvertCiv3Media\ConvertCiv3Media.csproj", "{A1DD1E87-6D05-49CA-8B41-5404D3727174}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QueryCiv3", "..\QueryCiv3\QueryCiv3.csproj", "{8A49BFFF-265B-4A0A-BCF1-0E75E9EFC82F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "QueryCiv3", "src\QueryCiv3\QueryCiv3.csproj", "{8A49BFFF-265B-4A0A-BCF1-0E75E9EFC82F}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Blast", "..\Blast\Blast.csproj", "{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EngineTests", "tests\EngineTests\EngineTests.csproj", "{270876A6-0DC8-4150-B374-0BC9E4CC2113}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EngineTests", "..\EngineTests\EngineTests.csproj", "{270876A6-0DC8-4150-B374-0BC9E4CC2113}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UITests", "tests\UITests\UITests.csproj", "{920989C8-131A-49AD-B439-55EE1F6511F5}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UITests", "..\UITests\UITests.csproj", "{920989C8-131A-49AD-B439-55EE1F6511F5}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BuildDevSave", "..\_Console\BuildDevSave\BuildDevSave.csproj", "{E66928C1-157B-42D3-AEC5-88F41C7A7846}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BuildDevSave", "tools\BuildDevSave\BuildDevSave.csproj", "{E66928C1-157B-42D3-AEC5-88F41C7A7846}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8C955B11-CC6A-4BED-BE2A-89DB985A3A18}"
 	ProjectSection(SolutionItems) = preProject
-		..\.editorconfig = ..\.editorconfig
+		.editorconfig = .editorconfig
 	EndProjectSection
 EndProject
 Global
@@ -72,14 +70,6 @@ Global
 		{8A49BFFF-265B-4A0A-BCF1-0E75E9EFC82F}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
 		{8A49BFFF-265B-4A0A-BCF1-0E75E9EFC82F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8A49BFFF-265B-4A0A-BCF1-0E75E9EFC82F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C758B0EB-9F8F-45CF-9ACB-B04705CD7FEC}.Release|Any CPU.Build.0 = Release|Any CPU
 		{270876A6-0DC8-4150-B374-0BC9E4CC2113}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{270876A6-0DC8-4150-B374-0BC9E4CC2113}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{270876A6-0DC8-4150-B374-0BC9E4CC2113}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU

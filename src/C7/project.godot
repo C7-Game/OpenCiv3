@@ -34,6 +34,7 @@ window/per_pixel_transparency/allowed=true
 [dotnet]
 
 project/assembly_name="C7"
+project/solution_directory="../.."
 
 [editor_plugins]
 

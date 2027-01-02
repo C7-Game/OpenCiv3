@@ -11,11 +11,11 @@ mono_crash.*.json
 mono_crash.*.blob
 
 # Exports folder ignores
-C7/Exports
+src/C7/Exports
 Exports/
 
 # Test runtime files
-EngineTests/data/
+tests/EngineTests/data/
 
 # Mono-specific ignores
 .mono/
@@ -47,10 +47,10 @@ C7.ini
 log.txt
 *.csproj.old
 *.csproj.old.*
-C7/.idea/.*
+src/C7/.idea/.*
 
 # The file we use to allow generating new maps
-C7/Text/c7-autosave-turn-0.json
+src/C7/Text/c7-autosave-turn-0.json
 
 # Build results
 [Dd]ebug/
@@ -77,7 +77,7 @@ msbuild.wrn
 /AGENTS.md
 
 # Generated at build time
-/C7/Text/asset_credits.md
+/src/C7/Text/asset_credits.md
 
 # Development time save files
-/C7/Saves/*
+/src/C7/Saves/*
