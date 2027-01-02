@@ -8,7 +8,8 @@ using Serilog;
 
 [Tool]
 public partial class PalaceBuildingsLayer : TextureRect {
-	private static readonly ILogger log = Log.ForContext<PalaceBuildingsLayer>();
+	private static readonly ILogger Log = Serilog.Log.ForContext<PalaceBuildingsLayer>();
+
 	[Export] HBoxContainer switchButtonContainer;
 	ButtonGroup switchButtonGroup = new();
 
@@ -29,11 +30,10 @@ public partial class PalaceBuildingsLayer : TextureRect {
 		SetAnchorsPreset(LayoutPreset.FullRect);
 
 		cultures = ParsePalaceView();
-		if (cultures.Count == 0) {
-			// No PalaceView.txt (or it could not be read). The parser/resolver
-			// already logged why; leave the layer empty instead of crashing.
+
+		if (cultures.Count == 0) // Failed to parse Palace data
 			return;
-		}
+
 		activeCulture = cultures.Keys.First();
 
 		foreach (Culture culture in cultures.Values) {
@@ -44,19 +44,14 @@ public partial class PalaceBuildingsLayer : TextureRect {
 	}
 
 	private Dictionary<string, Culture> ParsePalaceView() {
-		string configPath;
 		try {
-			configPath = Util.Civ3MediaPath("Text/PalaceView.txt");
-		} catch (ApplicationException ex) {
-			// Civ3MediaPath throws when the file is not found in any of the
-			// Civ3/mod/C7 asset roots. The palace is optional, so degrade to
-			// an empty config (feature disabled) rather than crashing.
-			log.Warning(ex, "PalaceView.txt not found; palace minigame will be disabled");
+			string configPath = Util.Civ3MediaPath("Text/PalaceView.txt");
+			ConfigParser parser = new();
+			return parser.Parse(configPath);
+		} catch (Exception ex) {
+			Log.Warning(ex, "PalaceView.txt not found");
 			return [];
 		}
-		ConfigParser parser = new();
-
-		return parser.Parse(configPath);
 	}
 
 	private void AddSwitchButton(Culture culture) {

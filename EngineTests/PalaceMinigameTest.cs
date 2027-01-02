@@ -26,7 +26,7 @@ public class PalaceMinigameTest {
 	}
 
 	[Fact]
-	public void ExistingConfigFileStillParses() {
+	public void SimplePalaceConfigParsesOk() {
 		string path = Path.GetTempFileName();
 		File.WriteAllText(path, """
 		#PVFNAME_TEST

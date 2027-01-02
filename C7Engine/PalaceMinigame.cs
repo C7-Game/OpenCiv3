@@ -55,26 +55,30 @@ public class ConfigParser {
 
 	public TextureConfig Parse(string filePath) {
 		// The palace minigame is optional content, so a missing or unreadable
-		// PalaceView.txt (e.g. an incomplete mod or Civ3 install) should
-		// disable it with a warning instead of crashing the game. Callers
-		// should treat an empty config as "no palace view available".
+		// PalaceView.txt (e.g. an incomplete mod or Civ3 install) results in
+		// a warning instead of crashing the game.
+
 		if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) {
-			log.Warning($"PalaceView config file '{filePath}' not found; palace minigame will be disabled");
-			return config;
+			log.Warning("PalaceView config file '{FilePath}' not found; palace minigame will be disabled",
+				filePath);
+		} else {
+			try {
+				string[] rawLines = File.ReadAllLines(filePath);
+				return ParseLines(rawLines);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				log.Warning(ex, "Failed to read PalaceView config file '{FilePath}'; palace minigame will be disabled",
+					filePath);
+			}
 		}
 
-		string[] rawLines;
-		try {
-			rawLines = File.ReadAllLines(filePath);
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			log.Warning(ex, $"Failed to read PalaceView config file '{filePath}'; palace minigame will be disabled");
-			return config;
-		}
+		return config;
+	}
 
-		var lines = rawLines
-				.Select(line => line.Split(';')[0].Trim()) // Remove comments
-				.Where(line => !string.IsNullOrEmpty(line))
-				.ToList();
+	private TextureConfig ParseLines(string[] rawLines) {
+		List<string> lines = rawLines
+			.Select(line => line.Split(';')[0].Trim()) // Remove comments
+			.Where(line => !string.IsNullOrEmpty(line))
+			.ToList();
 
 		foreach (var line in lines) {
 			if (DetectSectionChange(line)) {
