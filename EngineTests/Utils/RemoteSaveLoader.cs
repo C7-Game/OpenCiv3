@@ -32,12 +32,14 @@ public class RemoteSaveLoader {
 		Directory.CreateDirectory(savesPath);
 
 		string savePath = Path.Combine(savesPath, saveName);
-		using HttpClient client = new();
-		byte[] fileData = await client.GetByteArrayAsync($"{uri}");
-		if (uri.Contains("dropbox") && uri.EndsWith("&dl=0"))
-			throw new Exception("Change the dl=0 to dl=1 at the end of the url to able to download the file, " +
-								"otherwise we will get an error from the .biq not being able to find the correct file headers");
-		await File.WriteAllBytesAsync(savePath, fileData);
+		if (!File.Exists(savePath)) {
+			using HttpClient client = new();
+			byte[] fileData = await client.GetByteArrayAsync($"{uri}");
+			if (uri.Contains("dropbox") && uri.EndsWith("&dl=0"))
+				throw new Exception("Change the dl=0 to dl=1 at the end of the url to able to download the file, " +
+									"otherwise we will get an error from the .biq not being able to find the correct file headers");
+			await File.WriteAllBytesAsync(savePath, fileData);
+		}
 
 		FileInfo saveFile = new DirectoryInfo(savesPath).GetFiles().First(f => f.Name == saveName);
 
