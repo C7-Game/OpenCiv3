@@ -1,0 +1,99 @@
+using System.Linq;
+using System.Threading.Tasks;
+using C7Engine;
+using C7GameData;
+using C7GameData.Save;
+using EngineTests.Utils;
+using Xunit;
+
+namespace EngineTests;
+
+public class GoldenRegressionTest {
+	private static SaveGame CreateDenseObserverSave(int seed) =>
+		SimulationHarness.CreateStandaloneSave(
+			seed: seed,
+			width: 44,
+			height: 44,
+			numberOfCivs: 6,
+			distanceBetweenCivs: 6);
+
+	[Fact]
+	public async Task StandaloneObserverSimulation_IsDeterministic() {
+		const int seed = 424242;
+		const int turns = 100;
+
+		SaveGame save1 = CreateDenseObserverSave(seed);
+		SimulationHarness run1 = await SimulationHarness.StartHeadlessGameAsync(save1);
+		run1.RunObserverTurns(turns);
+		string snapshot1 = run1.CaptureCanonicalJson();
+
+		SaveGame save2 = CreateDenseObserverSave(seed);
+		SimulationHarness run2 = await SimulationHarness.StartHeadlessGameAsync(save2);
+		run2.RunObserverTurns(turns);
+		string snapshot2 = run2.CaptureCanonicalJson();
+
+		Assert.Equal(turns, run1.GameData.turn);
+		Assert.Equal(turns, run2.GameData.turn);
+		Assert.Equal(
+			SimulationHarness.ComputeSha256(snapshot1),
+			SimulationHarness.ComputeSha256(snapshot2));
+		Assert.Equal(snapshot1, snapshot2);
+	}
+
+	[Fact]
+	public async Task StandaloneObserverSimulation_MatchesGolden() {
+		const int seed = 424242;
+		const int turns = 100;
+
+		SaveGame save = CreateDenseObserverSave(seed);
+		SimulationHarness harness = await SimulationHarness.StartHeadlessGameAsync(save);
+		harness.RunObserverTurns(turns);
+
+		Assert.Equal(turns, harness.GameData.turn);
+		Assert.True(harness.GameData.cities.Count > 6, "Expected AI civilizations to expand beyond starting capitals.");
+
+		string snapshot = harness.CaptureCanonicalJson();
+		SimulationHarness.AssertMatchesGolden("standalone_observer_100turns", snapshot);
+	}
+
+	[Fact]
+	public async Task ScriptedPlayerCommands_MatchesGolden() {
+		const int seed = 777777;
+
+		SaveGame save = SimulationHarness.CreateStandaloneSave(seed);
+		SimulationHarness harness = await SimulationHarness.StartHeadlessGameAsync(save);
+
+		// Turn 0: found capital with the human player's starting settler.
+		MapUnit settler = harness.HumanPlayer.units.First(u => u.canBuildCity());
+		harness.SendCommand(new MsgBuildCity(settler, "Golden Capital"));
+		Assert.Single(harness.HumanPlayer.cities);
+
+		// Move a non-settler unit if one is available and has a valid land neighbor.
+		MapUnit mobileUnit = harness.HumanPlayer.units.FirstOrDefault(u => u.movementPoints.canMove);
+		if (mobileUnit != null) {
+			foreach (var (dir, neighbor) in mobileUnit.location.neighbors) {
+				if (neighbor != Tile.NONE && neighbor.IsLand()) {
+					harness.SendCommand(new MsgMoveUnit(mobileUnit.id, dir));
+					break;
+				}
+			}
+		}
+
+		// Fortify any remaining human unit.
+		MapUnit unitToFortify = harness.HumanPlayer.units.FirstOrDefault();
+		if (unitToFortify != null) {
+			harness.SendCommand(new MsgSetFortification(unitToFortify.id, fortifyElseWake: true));
+		}
+
+		// Advance 10 turns while AI civilizations expand and interact.
+		for (int t = 0; t < 10; t++) {
+			harness.EndTurn();
+		}
+
+		Assert.Equal(10, harness.GameData.turn);
+		Assert.Contains(harness.HumanPlayer.cities, c => c.name == "Golden Capital");
+
+		string snapshot = harness.CaptureCanonicalJson();
+		SimulationHarness.AssertMatchesGolden("standalone_scripted_commands", snapshot);
+	}
+}
