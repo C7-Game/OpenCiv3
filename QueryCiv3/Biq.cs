@@ -59,6 +59,11 @@ namespace QueryCiv3 {
 		public int[][] GameAlliance; // Civ alliances for game
 
 		private const int SECTION_HEADERS_START = 736;
+
+		// The largest TILE record payload we accept. The vanilla/PTW form is 45
+		// bytes and the Conquests form is 49 bytes; anything larger means the
+		// parser is out of sync and should fail loudly rather than read garbage.
+		private const int MaxTileRecordLength = 49;
 		// Dynamic sections need to have their static subcomponents read in as discrete chunks, which these length constants help with
 		// The sum of the LEN constants for each section equals the total size of that section's struct
 		// eg. GOVT_LEN_1 + GOVT_LEN_2 == sizeof(GOVT)
@@ -488,10 +493,42 @@ namespace QueryCiv3 {
 							}
 							break;
 						case "TILE":
-							dataLength = count * sizeof(TILE);
+							// TILE records are variable length. Each record on disk is a
+							// 4-byte Length field followed by Length bytes of payload,
+							// so the stride of the section is not constant: the vanilla
+							// and PTW form has a 45-byte payload while the Conquests
+							// form has a 49-byte payload (it carries extra river data).
+							//
+							// Assuming a fixed stride makes the parser lose sync
+							// partway through the section, which is why some Conquests
+							// scenarios fail to load. Read each record's own length
+							// instead.
 							Tile = new TILE[count];
+							dataLength = 0;
 							fixed (void* ptr = Tile) {
-								Buffer.MemoryCopy(bytePtr + offset, ptr, dataLength, dataLength);
+								byte* tileData = bytePtr + offset;
+								byte* tileSlot = (byte*)ptr;
+								for (int i = 0; i < count; i++) {
+									int recordLength = *(int*)tileData;
+									if (recordLength < 0 || recordLength > MaxTileRecordLength) {
+										throw new Exception("An error occured while parsing the BIQ file because a TILE record had an invalid length of " + recordLength + ".");
+									}
+
+									// Copy the record, including its Length field, into the
+									// struct. The struct only models the fields that are
+									// present in every variant, so clamp the copy to the
+									// size of the struct and let the remaining bytes of a
+									// longer record be skipped.
+									int copyLength = recordLength + 4;
+									if (copyLength > sizeof(TILE)) {
+										copyLength = sizeof(TILE);
+									}
+									Buffer.MemoryCopy(tileData, tileSlot, copyLength, copyLength);
+
+									tileSlot += sizeof(TILE);
+									tileData += recordLength + 4;
+									dataLength += recordLength + 4;
+								}
 							}
 							break;
 						case "UNIT":
