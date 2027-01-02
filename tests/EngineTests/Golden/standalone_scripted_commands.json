@@ -25653,8 +25653,8 @@
         "y": 24
       },
       "currentLocation": {
-        "x": 40,
-        "y": 22
+        "x": 41,
+        "y": 23
       },
       "hitPointsRemaining": 3,
       "movePointsRemaining": 1,
@@ -25692,16 +25692,17 @@
       "prototype": "Scout",
       "owner": "Player-3",
       "previousLocation": {
-        "x": 59,
-        "y": 17
+        "x": -1,
+        "y": -1
       },
       "currentLocation": {
-        "x": 0,
-        "y": 16
+        "x": 56,
+        "y": 14
       },
       "hitPointsRemaining": 3,
       "movePointsRemaining": 2,
-      "facingDirection": "northeast",
+      "action": "fortified",
+      "facingDirection": "southeast",
       "experience": "Regular",
       "workerProgressTowardsJob": 0,
       "isAutomated": false
@@ -25771,46 +25772,44 @@
       "isAutomated": false
     },
     {
-      "id": "Horseman-1",
-      "name": "Horseman",
-      "nationality": "A Barbarian Chiefdom",
-      "prototype": "Horseman",
-      "owner": "Player-1",
+      "id": "Archer-2",
+      "name": "Archer",
+      "nationality": "Rome",
+      "prototype": "Archer",
+      "owner": "Player-2",
       "previousLocation": {
         "x": -1,
         "y": -1
       },
       "currentLocation": {
-        "x": 50,
-        "y": 36
+        "x": 40,
+        "y": 24
       },
-      "hitPointsRemaining": 2,
-      "movePointsRemaining": 2,
-      "action": "fortified",
-      "facingDirection": "southeast",
-      "experience": "Conscript",
+      "hitPointsRemaining": 3,
+      "movePointsRemaining": 1,
+      "facingDirection": "north",
+      "experience": "Regular",
       "workerProgressTowardsJob": 0,
       "isAutomated": false
     },
     {
-      "id": "Warrior-5",
+      "id": "Warrior-2",
       "name": "Warrior",
-      "nationality": "A Barbarian Chiefdom",
+      "nationality": "Zululand",
       "prototype": "Warrior",
-      "owner": "Player-1",
+      "owner": "Player-3",
       "previousLocation": {
-        "x": -1,
-        "y": -1
+        "x": 53,
+        "y": 17
       },
       "currentLocation": {
-        "x": 49,
-        "y": 29
+        "x": 53,
+        "y": 15
       },
-      "hitPointsRemaining": 2,
+      "hitPointsRemaining": 3,
       "movePointsRemaining": 1,
-      "action": "fortified",
-      "facingDirection": "southeast",
-      "experience": "Conscript",
+      "facingDirection": "north",
+      "experience": "Regular",
       "workerProgressTowardsJob": 0,
       "isAutomated": false
     },
@@ -25843,8 +25842,8 @@
       "prototype": "Warrior",
       "owner": "Player-1",
       "previousLocation": {
-        "x": 48,
-        "y": 36
+        "x": -1,
+        "y": -1
       },
       "currentLocation": {
         "x": 50,
@@ -25861,21 +25860,44 @@
     {
       "id": "Warrior-8",
       "name": "Warrior",
-      "nationality": "Rome",
+      "nationality": "A Barbarian Chiefdom",
       "prototype": "Warrior",
-      "owner": "Player-2",
+      "owner": "Player-1",
       "previousLocation": {
         "x": -1,
         "y": -1
       },
       "currentLocation": {
-        "x": 40,
-        "y": 24
+        "x": 49,
+        "y": 29
       },
-      "hitPointsRemaining": 3,
+      "hitPointsRemaining": 2,
       "movePointsRemaining": 1,
+      "action": "fortified",
       "facingDirection": "southeast",
-      "experience": "Regular",
+      "experience": "Conscript",
+      "workerProgressTowardsJob": 0,
+      "isAutomated": false
+    },
+    {
+      "id": "Warrior-9",
+      "name": "Warrior",
+      "nationality": "A Barbarian Chiefdom",
+      "prototype": "Warrior",
+      "owner": "Player-1",
+      "previousLocation": {
+        "x": -1,
+        "y": -1
+      },
+      "currentLocation": {
+        "x": 17,
+        "y": 41
+      },
+      "hitPointsRemaining": 2,
+      "movePointsRemaining": 1,
+      "action": "fortified",
+      "facingDirection": "southeast",
+      "experience": "Conscript",
       "workerProgressTowardsJob": 0,
       "isAutomated": false
     },
@@ -25887,10 +25909,10 @@
       "owner": "Player-1",
       "previousLocation": {
         "x": 49,
-        "y": 29
+        "y": 27
       },
       "currentLocation": {
-        "x": 49,
+        "x": 51,
         "y": 27
       },
       "hitPointsRemaining": 2,
@@ -25902,50 +25924,7 @@
       "isAutomated": false
     },
     {
-      "id": "Horseman-2",
-      "name": "Horseman",
-      "nationality": "A Barbarian Chiefdom",
-      "prototype": "Horseman",
-      "owner": "Player-1",
-      "previousLocation": {
-        "x": 16,
-        "y": 44
-      },
-      "currentLocation": {
-        "x": 16,
-        "y": 46
-      },
-      "hitPointsRemaining": 2,
-      "movePointsRemaining": 2,
-      "facingDirection": "south",
-      "experience": "Conscript",
-      "workerProgressTowardsJob": 0,
-      "isAutomated": false
-    },
-    {
       "id": "Warrior-11",
-      "name": "Warrior",
-      "nationality": "A Barbarian Chiefdom",
-      "prototype": "Warrior",
-      "owner": "Player-1",
-      "previousLocation": {
-        "x": -1,
-        "y": -1
-      },
-      "currentLocation": {
-        "x": 11,
-        "y": 37
-      },
-      "hitPointsRemaining": 2,
-      "movePointsRemaining": 1,
-      "action": "fortified",
-      "facingDirection": "southeast",
-      "experience": "Conscript",
-      "workerProgressTowardsJob": 0,
-      "isAutomated": false
-    },
-    {
-      "id": "Warrior-12",
       "name": "Warrior",
       "nationality": "Zululand",
       "prototype": "Warrior",
@@ -25967,7 +25946,7 @@
       "isAutomated": false
     },
     {
-      "id": "Warrior-14",
+      "id": "Warrior-13",
       "name": "Warrior",
       "nationality": "England",
       "prototype": "Warrior",
@@ -25989,7 +25968,7 @@
       "isAutomated": false
     },
     {
-      "id": "Warrior-16",
+      "id": "Warrior-15",
       "name": "Warrior",
       "nationality": "America",
       "prototype": "Warrior",
@@ -26011,42 +25990,42 @@
       "isAutomated": false
     },
     {
-      "id": "Galley-1",
-      "name": "Galley",
+      "id": "Warrior-17",
+      "name": "Warrior",
       "nationality": "A Barbarian Chiefdom",
-      "prototype": "Galley",
+      "prototype": "Warrior",
       "owner": "Player-1",
       "previousLocation": {
-        "x": 19,
-        "y": 39
+        "x": 49,
+        "y": 29
       },
       "currentLocation": {
-        "x": 21,
-        "y": 39
+        "x": 50,
+        "y": 30
       },
       "hitPointsRemaining": 2,
-      "movePointsRemaining": 3,
-      "facingDirection": "east",
+      "movePointsRemaining": 1,
+      "facingDirection": "southeast",
       "experience": "Conscript",
       "workerProgressTowardsJob": 0,
       "isAutomated": false
     },
     {
-      "id": "Galley-2",
-      "name": "Galley",
+      "id": "Horseman-1",
+      "name": "Horseman",
       "nationality": "A Barbarian Chiefdom",
-      "prototype": "Galley",
+      "prototype": "Horseman",
       "owner": "Player-1",
       "previousLocation": {
         "x": -1,
         "y": -1
       },
       "currentLocation": {
-        "x": 7,
-        "y": 5
+        "x": 17,
+        "y": 41
       },
       "hitPointsRemaining": 2,
-      "movePointsRemaining": 3,
+      "movePointsRemaining": 2,
       "facingDirection": "southeast",
       "experience": "Conscript",
       "workerProgressTowardsJob": 0,
@@ -30773,6 +30752,78 @@
       "civilization": "A Barbarian Chiefdom",
       "tileKnowledge": [
         {
+          "x": 17,
+          "y": 41
+        },
+        {
+          "x": 17,
+          "y": 39
+        },
+        {
+          "x": 17,
+          "y": 37
+        },
+        {
+          "x": 18,
+          "y": 38
+        },
+        {
+          "x": 18,
+          "y": 40
+        },
+        {
+          "x": 16,
+          "y": 40
+        },
+        {
+          "x": 16,
+          "y": 38
+        },
+        {
+          "x": 19,
+          "y": 39
+        },
+        {
+          "x": 20,
+          "y": 40
+        },
+        {
+          "x": 19,
+          "y": 41
+        },
+        {
+          "x": 18,
+          "y": 42
+        },
+        {
+          "x": 21,
+          "y": 41
+        },
+        {
+          "x": 20,
+          "y": 42
+        },
+        {
+          "x": 19,
+          "y": 43
+        },
+        {
+          "x": 18,
+          "y": 44
+        },
+        {
+          "x": 17,
+          "y": 43
+        },
+        {
+          "x": 16,
+          "y": 42
+        },
+        {
+          "x": 15,
+          "y": 41
+        },
+        {
           "x": 50,
           "y": 36
         },
@@ -30857,114 +30908,6 @@
           "y": 28
         },
         {
-          "x": 17,
-          "y": 41
-        },
-        {
-          "x": 17,
-          "y": 39
-        },
-        {
-          "x": 17,
-          "y": 37
-        },
-        {
-          "x": 18,
-          "y": 38
-        },
-        {
-          "x": 18,
-          "y": 40
-        },
-        {
-          "x": 16,
-          "y": 40
-        },
-        {
-          "x": 16,
-          "y": 38
-        },
-        {
-          "x": 19,
-          "y": 39
-        },
-        {
-          "x": 20,
-          "y": 40
-        },
-        {
-          "x": 19,
-          "y": 41
-        },
-        {
-          "x": 18,
-          "y": 42
-        },
-        {
-          "x": 21,
-          "y": 41
-        },
-        {
-          "x": 20,
-          "y": 42
-        },
-        {
-          "x": 19,
-          "y": 43
-        },
-        {
-          "x": 18,
-          "y": 44
-        },
-        {
-          "x": 17,
-          "y": 43
-        },
-        {
-          "x": 16,
-          "y": 42
-        },
-        {
-          "x": 15,
-          "y": 41
-        },
-        {
-          "x": 48,
-          "y": 34
-        },
-        {
-          "x": 47,
-          "y": 33
-        },
-        {
-          "x": 48,
-          "y": 38
-        },
-        {
-          "x": 47,
-          "y": 39
-        },
-        {
-          "x": 47,
-          "y": 37
-        },
-        {
-          "x": 45,
-          "y": 37
-        },
-        {
-          "x": 46,
-          "y": 36
-        },
-        {
-          "x": 45,
-          "y": 35
-        },
-        {
-          "x": 47,
-          "y": 35
-        },
-        {
           "x": 49,
           "y": 25
         },
@@ -30989,249 +30932,94 @@
           "y": 25
         },
         {
-          "x": 16,
-          "y": 36
+          "x": 52,
+          "y": 26
         },
         {
-          "x": 15,
-          "y": 39
+          "x": 52,
+          "y": 24
         },
         {
-          "x": 15,
-          "y": 37
+          "x": 53,
+          "y": 25
         },
         {
-          "x": 16,
-          "y": 44
+          "x": 54,
+          "y": 26
         },
         {
-          "x": 15,
-          "y": 43
+          "x": 53,
+          "y": 27
         },
         {
-          "x": 14,
-          "y": 40
+          "x": 52,
+          "y": 28
         },
         {
-          "x": 13,
-          "y": 41
+          "x": 55,
+          "y": 27
         },
         {
-          "x": 12,
-          "y": 40
+          "x": 54,
+          "y": 28
         },
         {
-          "x": 13,
-          "y": 39
+          "x": 53,
+          "y": 29
         },
         {
-          "x": 14,
-          "y": 38
+          "x": 52,
+          "y": 30
         },
         {
-          "x": 14,
-          "y": 42
+          "x": 51,
+          "y": 31
         },
         {
-          "x": 20,
-          "y": 44
+          "x": 50,
+          "y": 24
         },
         {
-          "x": 19,
-          "y": 45
+          "x": 54,
+          "y": 30
         },
         {
-          "x": 17,
-          "y": 45
+          "x": 53,
+          "y": 31
         },
         {
-          "x": 16,
-          "y": 46
+          "x": 52,
+          "y": 32
         },
         {
-          "x": 15,
-          "y": 45
+          "x": 51,
+          "y": 33
         },
         {
-          "x": 14,
-          "y": 44
+          "x": 50,
+          "y": 32
         },
         {
-          "x": 11,
-          "y": 37
+          "x": 49,
+          "y": 33
         },
         {
-          "x": 11,
-          "y": 35
+          "x": 48,
+          "y": 32
         },
         {
-          "x": 12,
-          "y": 36
-        },
-        {
-          "x": 13,
-          "y": 37
-        },
-        {
-          "x": 12,
-          "y": 38
-        },
-        {
-          "x": 11,
-          "y": 39
-        },
-        {
-          "x": 11,
-          "y": 41
-        },
-        {
-          "x": 10,
-          "y": 40
-        },
-        {
-          "x": 10,
-          "y": 38
-        },
-        {
-          "x": 10,
-          "y": 36
-        },
-        {
-          "x": 9,
-          "y": 39
-        },
-        {
-          "x": 8,
-          "y": 38
-        },
-        {
-          "x": 9,
-          "y": 37
-        },
-        {
-          "x": 7,
-          "y": 37
-        },
-        {
-          "x": 8,
-          "y": 36
-        },
-        {
-          "x": 18,
-          "y": 46
-        },
-        {
-          "x": 20,
-          "y": 46
-        },
-        {
-          "x": 19,
-          "y": 47
-        },
-        {
-          "x": 17,
-          "y": 47
-        },
-        {
-          "x": 16,
-          "y": 48
-        },
-        {
-          "x": 15,
-          "y": 47
-        },
-        {
-          "x": 14,
-          "y": 46
-        },
-        {
-          "x": 19,
-          "y": 37
-        },
-        {
-          "x": 19,
-          "y": 35
-        },
-        {
-          "x": 20,
-          "y": 36
-        },
-        {
-          "x": 20,
-          "y": 38
-        },
-        {
-          "x": 18,
-          "y": 36
-        },
-        {
-          "x": 21,
-          "y": 37
-        },
-        {
-          "x": 22,
-          "y": 38
-        },
-        {
-          "x": 21,
-          "y": 39
-        },
-        {
-          "x": 23,
-          "y": 39
-        },
-        {
-          "x": 22,
-          "y": 40
-        },
-        {
-          "x": 21,
-          "y": 35
-        },
-        {
-          "x": 22,
-          "y": 36
-        },
-        {
-          "x": 23,
-          "y": 37
-        },
-        {
-          "x": 24,
-          "y": 38
-        },
-        {
-          "x": 25,
-          "y": 39
-        },
-        {
-          "x": 24,
-          "y": 40
-        },
-        {
-          "x": 23,
-          "y": 41
-        },
-        {
-          "x": 22,
-          "y": 42
-        },
-        {
-          "x": 21,
-          "y": 43
+          "x": 47,
+          "y": 31
         }
       ],
       "knownTerrainImprovements": {
+        "tile-1239": [
+          "barbarianCamp"
+        ],
         "tile-1106": [
           "barbarianCamp"
         ],
         "tile-895": [
-          "barbarianCamp"
-        ],
-        "tile-1239": [
-          "barbarianCamp"
-        ],
-        "tile-1116": [
           "barbarianCamp"
         ]
       },
@@ -31360,28 +31148,12 @@
           "y": 28
         },
         {
-          "x": 40,
-          "y": 18
+          "x": 44,
+          "y": 22
         },
         {
           "x": 41,
           "y": 19
-        },
-        {
-          "x": 39,
-          "y": 19
-        },
-        {
-          "x": 36,
-          "y": 22
-        },
-        {
-          "x": 37,
-          "y": 21
-        },
-        {
-          "x": 38,
-          "y": 20
         },
         {
           "x": 42,
@@ -31390,10 +31162,6 @@
         {
           "x": 43,
           "y": 21
-        },
-        {
-          "x": 44,
-          "y": 22
         },
         {
           "x": 45,
@@ -31440,13 +31208,42 @@
           "y": 25
         },
         {
+          "x": 37,
+          "y": 21
+        },
+        {
           "x": 35,
           "y": 23
+        },
+        {
+          "x": 36,
+          "y": 22
+        },
+        {
+          "x": 38,
+          "y": 20
+        },
+        {
+          "x": 39,
+          "y": 19
         }
       ],
+      "playerRelationships": {
+        "Player-3": {
+          "warDeclarationCount": 0,
+          "warDeclarationWithRoPActiveCount": 0,
+          "wasSneakAttacked": false,
+          "refuseContactUntilTurn": 2,
+          "declaredWarWithActiveRightOfPassage": false
+        }
+      },
       "knownTechs": [
         "tech-6",
         "tech-3"
+      ],
+      "currentlyResearchedTech": "tech-1",
+      "researchQueue": [
+        "tech-1"
       ],
       "freeTechsRemaining": 0,
       "eraCivilopediaName": "ERAS_Ancient_Times",
@@ -31456,7 +31253,7 @@
       "taxRate": 5,
       "gold": 20,
       "beakers": 20,
-      "turnsResearched": 0,
+      "turnsResearched": 10,
       "inAnarchyUntilTurn": 0,
       "governmentId": "Government-2"
     },
@@ -31585,236 +31382,220 @@
           "y": 17
         },
         {
-          "x": 54,
-          "y": 10
-        },
-        {
-          "x": 55,
-          "y": 9
-        },
-        {
-          "x": 56,
-          "y": 8
-        },
-        {
-          "x": 53,
-          "y": 11
-        },
-        {
-          "x": 53,
-          "y": 9
-        },
-        {
-          "x": 52,
-          "y": 12
-        },
-        {
-          "x": 50,
-          "y": 12
-        },
-        {
-          "x": 51,
-          "y": 11
-        },
-        {
-          "x": 52,
-          "y": 10
-        },
-        {
-          "x": 52,
-          "y": 8
-        },
-        {
-          "x": 51,
-          "y": 13
-        },
-        {
-          "x": 51,
-          "y": 15
-        },
-        {
-          "x": 50,
-          "y": 16
-        },
-        {
-          "x": 50,
-          "y": 14
-        },
-        {
-          "x": 49,
-          "y": 13
-        },
-        {
-          "x": 52,
-          "y": 16
-        },
-        {
-          "x": 51,
-          "y": 17
-        },
-        {
-          "x": 50,
-          "y": 18
-        },
-        {
-          "x": 49,
-          "y": 15
-        },
-        {
-          "x": 49,
-          "y": 17
-        },
-        {
-          "x": 48,
-          "y": 16
-        },
-        {
-          "x": 47,
-          "y": 17
-        },
-        {
-          "x": 47,
-          "y": 15
-        },
-        {
-          "x": 48,
-          "y": 14
-        },
-        {
-          "x": 52,
-          "y": 18
-        },
-        {
-          "x": 53,
-          "y": 19
-        },
-        {
-          "x": 51,
-          "y": 19
-        },
-        {
-          "x": 52,
-          "y": 20
-        },
-        {
-          "x": 51,
-          "y": 21
-        },
-        {
-          "x": 50,
-          "y": 20
-        },
-        {
-          "x": 49,
-          "y": 19
-        },
-        {
-          "x": 54,
-          "y": 20
-        },
-        {
-          "x": 53,
-          "y": 21
-        },
-        {
-          "x": 54,
+          "x": 42,
           "y": 22
         },
         {
-          "x": 53,
+          "x": 42,
+          "y": 20
+        },
+        {
+          "x": 43,
+          "y": 21
+        },
+        {
+          "x": 44,
+          "y": 22
+        },
+        {
+          "x": 43,
           "y": 23
         },
         {
-          "x": 52,
-          "y": 22
-        },
-        {
-          "x": 56,
-          "y": 20
-        },
-        {
-          "x": 55,
-          "y": 21
-        },
-        {
-          "x": 57,
-          "y": 19
-        },
-        {
-          "x": 58,
-          "y": 20
-        },
-        {
-          "x": 0,
-          "y": 20
-        },
-        {
-          "x": 59,
-          "y": 21
-        },
-        {
-          "x": 57,
-          "y": 21
-        },
-        {
-          "x": 56,
-          "y": 22
-        },
-        {
-          "x": 57,
-          "y": 23
-        },
-        {
-          "x": 56,
+          "x": 44,
           "y": 24
         },
         {
-          "x": 55,
+          "x": 42,
+          "y": 24
+        },
+        {
+          "x": 41,
           "y": 23
         },
         {
-          "x": 58,
+          "x": 40,
+          "y": 22
+        },
+        {
+          "x": 41,
+          "y": 21
+        },
+        {
+          "x": 44,
+          "y": 20
+        },
+        {
+          "x": 44,
           "y": 18
         },
         {
-          "x": 59,
+          "x": 45,
           "y": 19
         },
         {
-          "x": 59,
-          "y": 17
+          "x": 45,
+          "y": 21
         },
         {
-          "x": 0,
+          "x": 43,
+          "y": 19
+        },
+        {
+          "x": 46,
+          "y": 20
+        },
+        {
+          "x": 47,
+          "y": 21
+        },
+        {
+          "x": 46,
+          "y": 22
+        },
+        {
+          "x": 45,
+          "y": 23
+        },
+        {
+          "x": 47,
+          "y": 23
+        },
+        {
+          "x": 46,
+          "y": 24
+        },
+        {
+          "x": 45,
+          "y": 25
+        },
+        {
+          "x": 43,
+          "y": 25
+        },
+        {
+          "x": 48,
+          "y": 22
+        },
+        {
+          "x": 47,
+          "y": 25
+        },
+        {
+          "x": 48,
+          "y": 20
+        },
+        {
+          "x": 49,
+          "y": 21
+        },
+        {
+          "x": 50,
+          "y": 22
+        },
+        {
+          "x": 49,
+          "y": 23
+        },
+        {
+          "x": 48,
+          "y": 24
+        },
+        {
+          "x": 50,
+          "y": 20
+        },
+        {
+          "x": 50,
           "y": 18
         },
         {
-          "x": 1,
+          "x": 51,
+          "y": 21
+        },
+        {
+          "x": 52,
+          "y": 22
+        },
+        {
+          "x": 54,
+          "y": 22
+        },
+        {
+          "x": 53,
+          "y": 23
+        },
+        {
+          "x": 51,
+          "y": 23
+        },
+        {
+          "x": 51,
+          "y": 25
+        },
+        {
+          "x": 50,
+          "y": 24
+        },
+        {
+          "x": 51,
           "y": 19
         },
         {
-          "x": 0,
-          "y": 16
+          "x": 53,
+          "y": 19
         },
         {
-          "x": 1,
+          "x": 52,
+          "y": 20
+        },
+        {
+          "x": 49,
+          "y": 19
+        },
+        {
+          "x": 49,
           "y": 17
         },
         {
-          "x": 1,
-          "y": 15
-        },
-        {
-          "x": 1,
-          "y": 13
-        },
-        {
-          "x": 3,
-          "y": 15
-        },
-        {
-          "x": 2,
+          "x": 50,
           "y": 16
+        },
+        {
+          "x": 51,
+          "y": 17
+        },
+        {
+          "x": 51,
+          "y": 15
+        },
+        {
+          "x": 52,
+          "y": 16
+        },
+        {
+          "x": 52,
+          "y": 18
+        },
+        {
+          "x": 47,
+          "y": 19
+        },
+        {
+          "x": 48,
+          "y": 18
+        },
+        {
+          "x": 46,
+          "y": 18
+        },
+        {
+          "x": 47,
+          "y": 17
+        },
+        {
+          "x": 54,
+          "y": 20
         },
         {
           "x": 57,
@@ -31831,6 +31612,50 @@
         {
           "x": 0,
           "y": 12
+        },
+        {
+          "x": 1,
+          "y": 13
+        },
+        {
+          "x": 1,
+          "y": 15
+        },
+        {
+          "x": 0,
+          "y": 16
+        },
+        {
+          "x": 59,
+          "y": 17
+        },
+        {
+          "x": 58,
+          "y": 18
+        },
+        {
+          "x": 57,
+          "y": 19
+        },
+        {
+          "x": 53,
+          "y": 11
+        },
+        {
+          "x": 51,
+          "y": 13
+        },
+        {
+          "x": 52,
+          "y": 12
+        },
+        {
+          "x": 54,
+          "y": 10
+        },
+        {
+          "x": 55,
+          "y": 9
         }
       ],
       "knownTerrainImprovements": {
@@ -31841,6 +31666,15 @@
           "mine",
           "road"
         ]
+      },
+      "playerRelationships": {
+        "Player-2": {
+          "warDeclarationCount": 1,
+          "warDeclarationWithRoPActiveCount": 0,
+          "wasSneakAttacked": false,
+          "refuseContactUntilTurn": 5,
+          "declaredWarWithActiveRightOfPassage": false
+        }
       },
       "knownTechs": [
         "tech-6",
@@ -31853,7 +31687,7 @@
       ],
       "freeTechsRemaining": 0,
       "eraCivilopediaName": "ERAS_Ancient_Times",
-      "turnsUntilPriorityReevaluation": 9,
+      "turnsUntilPriorityReevaluation": 8,
       "luxuryRate": 0,
       "scienceRate": 10,
       "taxRate": 0,
@@ -32076,7 +31910,7 @@
       ],
       "freeTechsRemaining": 0,
       "eraCivilopediaName": "ERAS_Ancient_Times",
-      "turnsUntilPriorityReevaluation": 8,
+      "turnsUntilPriorityReevaluation": 10,
       "luxuryRate": 0,
       "scienceRate": 10,
       "taxRate": 0,
@@ -32582,7 +32416,7 @@
       ],
       "freeTechsRemaining": 0,
       "eraCivilopediaName": "ERAS_Ancient_Times",
-      "turnsUntilPriorityReevaluation": 13,
+      "turnsUntilPriorityReevaluation": 6,
       "luxuryRate": 0,
       "scienceRate": 10,
       "taxRate": 0,
@@ -32602,14 +32436,14 @@
         "x": 40,
         "y": 24
       },
-      "producible": "Archer",
+      "producible": "Settler",
       "producibleType": "unit",
       "name": "Golden Capital",
       "size": 0,
       "perPlayerCulture": {
         "Player-2": 10
       },
-      "shieldsStored": 14,
+      "shieldsStored": 24,
       "foodStored": 9,
       "turnsOfUnhappinessDueToPopRushing": 0,
       "residents": [

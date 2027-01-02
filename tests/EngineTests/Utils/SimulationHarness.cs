@@ -22,6 +22,7 @@ public class SimulationHarness {
 	public Player HumanPlayer { get; }
 	public C7GameData.GameData GameData { get; }
 	public List<MessageToUI> RecordedUiMessages { get; } = new();
+	public List<(int Turn, string MessageType)> RecordedUiEvents { get; } = new();
 
 	private SimulationHarness(Player humanPlayer, C7GameData.GameData gameData) {
 		HumanPlayer = humanPlayer;
@@ -144,18 +145,30 @@ public class SimulationHarness {
 		}
 	}
 
+	public string CaptureEventTrace() {
+		return string.Join("\n", RecordedUiEvents.Select(e => $"turn={e.Turn} {e.MessageType}")) + "\n";
+	}
+
+	public void AssertMatchesGoldenEventTrace(string goldenName) {
+		AssertMatchesGoldenText(goldenName, ".events.txt", CaptureEventTrace());
+	}
+
 	public static string ComputeSha256(string content) {
 		byte[] bytes = Encoding.UTF8.GetBytes(content);
 		return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 	}
 
 	public static void AssertMatchesGolden(string goldenName, string actualJson) {
+		AssertMatchesGoldenText(goldenName, ".json", actualJson);
+	}
+
+	public static void AssertMatchesGoldenText(string goldenName, string extension, string actualContent) {
 		string goldenDir = PathUtils.getBasePath("Golden");
-		string goldenPath = Path.Combine(goldenDir, $"{goldenName}.json");
+		string goldenPath = Path.Combine(goldenDir, $"{goldenName}{extension}");
 
 		if (Environment.GetEnvironmentVariable("C7_UPDATE_GOLDEN") == "1") {
 			Directory.CreateDirectory(goldenDir);
-			File.WriteAllText(goldenPath, actualJson, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+			File.WriteAllText(goldenPath, actualContent, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 			return;
 		}
 
@@ -163,13 +176,13 @@ public class SimulationHarness {
 			File.Exists(goldenPath),
 			$"Golden snapshot not found at '{goldenPath}'. Run with C7_UPDATE_GOLDEN=1 to generate it.");
 
-		string expectedJson = File.ReadAllText(goldenPath, Encoding.UTF8).Replace("\r\n", "\n");
-		if (expectedJson == actualJson) {
+		string expectedContent = File.ReadAllText(goldenPath, Encoding.UTF8).Replace("\r\n", "\n");
+		if (expectedContent == actualContent) {
 			return;
 		}
 
-		string[] expectedLines = expectedJson.Split('\n');
-		string[] actualLines = actualJson.Split('\n');
+		string[] expectedLines = expectedContent.Split('\n');
+		string[] actualLines = actualContent.Split('\n');
 		int minLines = Math.Min(expectedLines.Length, actualLines.Length);
 		int firstDiff = -1;
 		for (int i = 0; i < minLines; i++) {
@@ -184,9 +197,9 @@ public class SimulationHarness {
 			: $"Line count differs (expected {expectedLines.Length}, actual {actualLines.Length}).";
 
 		Assert.Fail(
-			$"Golden snapshot mismatch for '{goldenName}'.\n" +
-			$"  Expected SHA256: {ComputeSha256(expectedJson)}\n" +
-			$"  Actual SHA256:   {ComputeSha256(actualJson)}\n" +
+			$"Golden snapshot mismatch for '{goldenName}{extension}'.\n" +
+			$"  Expected SHA256: {ComputeSha256(expectedContent)}\n" +
+			$"  Actual SHA256:   {ComputeSha256(actualContent)}\n" +
 			$"{diffSummary}\n" +
 			$"If this behavior change is intentional, re-run with C7_UPDATE_GOLDEN=1.");
 	}
@@ -195,7 +208,7 @@ public class SimulationHarness {
 		while (true) {
 			EngineStorage.ProcessNextMessageToEngine();
 			while (EngineStorage.TryDequeueNextMessageToUI(out MessageToUI msg)) {
-				RecordedUiMessages.Add(msg);
+				RecordUiMessage(msg);
 				if (msg is MsgStartTurn) {
 					return;
 				}
@@ -205,8 +218,13 @@ public class SimulationHarness {
 
 	private void DrainUiMessages() {
 		while (EngineStorage.TryDequeueNextMessageToUI(out MessageToUI msg)) {
-			RecordedUiMessages.Add(msg);
+			RecordUiMessage(msg);
 		}
+	}
+
+	private void RecordUiMessage(MessageToUI msg) {
+		RecordedUiMessages.Add(msg);
+		RecordedUiEvents.Add((GameData.turn, msg.GetType().Name));
 	}
 
 	private static void DrainLeftoverQueues() {

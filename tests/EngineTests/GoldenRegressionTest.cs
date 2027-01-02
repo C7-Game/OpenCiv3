@@ -54,6 +54,7 @@ public class GoldenRegressionTest {
 
 		string snapshot = harness.CaptureCanonicalJson();
 		SimulationHarness.AssertMatchesGolden("standalone_observer_100turns", snapshot);
+		harness.AssertMatchesGoldenEventTrace("standalone_observer_100turns");
 	}
 
 	[Fact]
@@ -66,21 +67,83 @@ public class GoldenRegressionTest {
 		// Turn 0: found capital with the human player's starting settler.
 		MapUnit settler = harness.HumanPlayer.units.First(u => u.canBuildCity());
 		harness.SendCommand(new MsgBuildCity(settler, "Golden Capital"));
-		Assert.Single(harness.HumanPlayer.cities);
+		City capital = Assert.Single(harness.HumanPlayer.cities);
+
+		// Choose city production via MsgChooseProduction.
+		IProducible producible = capital.ListProductionOptions(harness.GameData).First();
+		harness.SendCommand(new MsgChooseProduction(capital.id, producible.name));
+
+		// Choose research via MsgChooseResearch (also exercises MsgShowScienceAdvisor).
+		Tech availableTech = harness.GameData.techs
+			.First(t => !harness.HumanPlayer.knownTechs.Contains(t.id)
+				&& EraUtils.GetEraIndex(t.EraCivilopediaName) == EraUtils.GetEraIndex(harness.HumanPlayer.eraCivilopediaName));
+		harness.SendCommand(new MsgChooseResearch(availableTech, MsgChooseResearch.AdvisorState.Show));
+
+		// Exercise domestic policy sliders (all 4 directions + MsgUpdateUiAfterDomesticChange).
+		harness.SendCommand(new MsgChangeSliders(harness.HumanPlayer.id, MsgChangeSliders.DomesticPolicyChoice.MoreScience));
+		harness.SendCommand(new MsgChangeSliders(harness.HumanPlayer.id, MsgChangeSliders.DomesticPolicyChoice.MoreLuxury));
+		harness.SendCommand(new MsgChangeSliders(harness.HumanPlayer.id, MsgChangeSliders.DomesticPolicyChoice.LessLuxury));
+		harness.SendCommand(new MsgChangeSliders(harness.HumanPlayer.id, MsgChangeSliders.DomesticPolicyChoice.LessScience));
+
+		// Start a worker terraform job if a worker and valid terraform action exist.
+		MapUnit worker = harness.HumanPlayer.units.FirstOrDefault(u => u.unitType.terraformActions.Count > 0);
+		if (worker != null) {
+			Terraform job = harness.GameData.Terraforms.FirstOrDefault(tf => worker.CanPerformTerraformAction(tf));
+			if (job != null) {
+				harness.SendCommand(new MsgStartWorkerJob(worker.id, job));
+			}
+		}
+
+		// Spawn a bombard unit and an adjacent enemy unit to exercise MsgBombard / MapUnit_Bombard.
+		UnitPrototype bombardProto = harness.GameData.unitPrototypes.FirstOrDefault(p => p.bombard > 0);
+		Player enemy = harness.GameData.players.FirstOrDefault(p => !p.isBarbarians && p.id != harness.HumanPlayer.id);
+		Tile targetTile = capital.location.neighbors.Values.FirstOrDefault(t => t != Tile.NONE && t.IsLand() && t.cityAtTile == null);
+		if (bombardProto != null && enemy != null && targetTile != null) {
+			UnitPrototype defenderProto = harness.GameData.unitPrototypes.First(p => p.defense > 0 && p.attack > 0);
+			MapUnit attacker = bombardProto.GetInstance(
+				harness.GameData.ids.CreateID(bombardProto.name),
+				bombardProto,
+				harness.HumanPlayer,
+				harness.HumanPlayer.civilization,
+				capital.location);
+			attacker.experienceLevelKey = harness.GameData.defaultExperienceLevelKey;
+			attacker.experienceLevel = harness.GameData.defaultExperienceLevel;
+			attacker.hitPointsRemaining = attacker.maxHitPoints;
+			attacker.movementPoints.reset(bombardProto.movement);
+			capital.location.unitsOnTile.Add(attacker);
+			harness.HumanPlayer.AddUnit(attacker);
+			harness.GameData.mapUnits.Add(attacker);
+
+			MapUnit defender = defenderProto.GetInstance(
+				harness.GameData.ids.CreateID(defenderProto.name),
+				defenderProto,
+				enemy,
+				enemy.civilization,
+				targetTile);
+			defender.experienceLevelKey = harness.GameData.defaultExperienceLevelKey;
+			defender.experienceLevel = harness.GameData.defaultExperienceLevel;
+			defender.hitPointsRemaining = defender.maxHitPoints;
+			targetTile.unitsOnTile.Add(defender);
+			enemy.AddUnit(defender);
+			harness.GameData.mapUnits.Add(defender);
+
+			harness.HumanPlayer.DeclareWarOn(enemy, harness.GameData.turn);
+			harness.SendCommand(new MsgBombard(attacker.id, targetTile));
+		}
 
 		// Move a non-settler unit if one is available and has a valid land neighbor.
-		MapUnit mobileUnit = harness.HumanPlayer.units.FirstOrDefault(u => u.movementPoints.canMove);
+		MapUnit mobileUnit = harness.HumanPlayer.units.FirstOrDefault(u => u.movementPoints.canMove && u.WorkerJob == null);
 		if (mobileUnit != null) {
 			foreach (var (dir, neighbor) in mobileUnit.location.neighbors) {
-				if (neighbor != Tile.NONE && neighbor.IsLand()) {
+				if (neighbor != Tile.NONE && neighbor.IsLand() && neighbor.unitsOnTile.All(u => u.owner == harness.HumanPlayer)) {
 					harness.SendCommand(new MsgMoveUnit(mobileUnit.id, dir));
 					break;
 				}
 			}
 		}
 
-		// Fortify any remaining human unit.
-		MapUnit unitToFortify = harness.HumanPlayer.units.FirstOrDefault();
+		// Fortify any remaining idle human unit.
+		MapUnit unitToFortify = harness.HumanPlayer.units.FirstOrDefault(u => u.WorkerJob == null);
 		if (unitToFortify != null) {
 			harness.SendCommand(new MsgSetFortification(unitToFortify.id, fortifyElseWake: true));
 		}
@@ -92,9 +155,12 @@ public class GoldenRegressionTest {
 
 		Assert.Equal(10, harness.GameData.turn);
 		Assert.Contains(harness.HumanPlayer.cities, c => c.name == "Golden Capital");
+		Assert.Contains(harness.RecordedUiEvents, e => e.MessageType == nameof(MsgShowScienceAdvisor));
+		Assert.Contains(harness.RecordedUiEvents, e => e.MessageType == nameof(MsgUpdateUiAfterDomesticChange));
 
 		string snapshot = harness.CaptureCanonicalJson();
 		SimulationHarness.AssertMatchesGolden("standalone_scripted_commands", snapshot);
+		harness.AssertMatchesGoldenEventTrace("standalone_scripted_commands");
 	}
 
 	[Fact]
@@ -136,5 +202,6 @@ public class GoldenRegressionTest {
 
 		string snapshot = harness.CaptureCanonicalJson();
 		SimulationHarness.AssertMatchesGolden("standalone_war_and_combat", snapshot);
+		harness.AssertMatchesGoldenEventTrace("standalone_war_and_combat");
 	}
 }
