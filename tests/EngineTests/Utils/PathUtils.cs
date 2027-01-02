@@ -12,7 +12,7 @@ public class PathUtils {
 
 	public static string getDataPath(string file) => Path.Combine(testDirectory, "data", file);
 
-	public static string GameModesDir => getBasePath("../C7/Lua/");
+	public static string GameModesDir => getBasePath("../../src/C7/Lua/");
 
 	public static string defaultBicPath {
 		get => Path.Combine(Civ3Location.GetCiv3Path(), "Conquests", "conquests.biq");
