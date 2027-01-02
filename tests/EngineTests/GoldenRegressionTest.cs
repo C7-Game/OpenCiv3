@@ -96,4 +96,45 @@ public class GoldenRegressionTest {
 		string snapshot = harness.CaptureCanonicalJson();
 		SimulationHarness.AssertMatchesGolden("standalone_scripted_commands", snapshot);
 	}
+
+	[Fact]
+	public async Task ScriptedWarAndCombat_MatchesGolden() {
+		const int seed = 987654;
+
+		SaveGame save = CreateDenseObserverSave(seed);
+		SimulationHarness harness = await SimulationHarness.StartHeadlessGameAsync(save);
+
+		// Let civs expand, meet neighbors, and build standing armies.
+		harness.RunObserverTurns(40);
+
+		// Declare war between neighboring civs that have already met (exercises DeclareWarOn + GameData.rng).
+		int warsDeclared = 0;
+		var nonBarbPlayers = harness.GameData.players
+			.Where(p => !p.isBarbarians && p.cities.Count > 0)
+			.OrderBy(p => p.id.ToString())
+			.ToList();
+
+		for (int i = 0; i < nonBarbPlayers.Count; i++) {
+			Player aggressor = nonBarbPlayers[i];
+			foreach (Player target in nonBarbPlayers.Skip(i + 1)) {
+				if (aggressor.playerRelationships.TryGetValue(target.id, out PlayerRelationship rel) && !rel.AtWar()) {
+					aggressor.DeclareWarOn(target, harness.GameData.turn);
+					warsDeclared++;
+				}
+			}
+		}
+
+		Assert.True(warsDeclared > 0, "Expected at least one pair of met civilizations to declare war.");
+
+		// Play 30 turns of active wartime AI combat, city defense, and diplomacy.
+		harness.RunObserverTurns(30);
+
+		Assert.Equal(70, harness.GameData.turn);
+		Assert.Contains(
+			harness.GameData.players.SelectMany(p => p.playerRelationships.Values),
+			r => r.warDeclarationCount > 0);
+
+		string snapshot = harness.CaptureCanonicalJson();
+		SimulationHarness.AssertMatchesGolden("standalone_war_and_combat", snapshot);
+	}
 }
