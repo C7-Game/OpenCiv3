@@ -6,9 +6,15 @@ https://docs.github.com/en/actions/quickstart
 
 I've been using test-action.yml to try out GitHub action features before integrating them into export-c7.yml, the build script. It's almost always in a state where it's safe to run, and it doesn't really do anything of note.
 
+## test.yml
+
+Runs the .NET test suite (`dotnet test`) and formatting verification (`dotnet format`) on every push and pull request to `Development` (and via manual `workflow_dispatch`).
+
 ## export-c7.yml
 
 This build action uses [the godot-ci:mono-\<version> Docker image](https://hub.docker.com/r/barichello/godot-ci) which is based on [the latest mono Docker image](https://hub.docker.com/_/mono) which together contain the mono SDK, headless Godot, and Godot export templates.
+
+It runs on pushes to `Development`, manual `workflow_dispatch`, and on pull requests to `Development` only when files affecting the artifact production pipeline are modified.
 
 export-c7.yml has 3 jobs:
 

@@ -21,6 +21,14 @@ on:
     branches:
     - 'Development'
     # Add any long-lived branches that need CI here.
+    paths:
+    - '.github/workflows/export-c7.yml'
+    - '.github/workflows/composite/**'
+    - '.github/scripts/**'
+    - 'src/C7/export_presets.cfg'
+    - '.gitmodules'
+    - 'LICENSE'
+    - 'NOTICE.md'
   push:
     branches:
     - 'Development'
@@ -50,22 +58,6 @@ jobs:
         cd ${PROJECT_DIR}
         dotnet build
         godot -v --headless --export${BUILD_SUFFIX} "Windows Desktop" ../../build/${FOLDER_NAME}/${EXPORT_NAME}.exe
-    - name: Run tests
-      run: |
-        dotnet test --blame-hang-dump-type full --blame-hang-timeout 5m --logger:"console;verbosity=detailed"
-    - name: Upload Hang Dump
-      if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: hang-dump-${{ github.job }}-${{ github.run_id }}
-        path: |
-          tests/EngineTests/TestResults/**/*.dmp
-          tests/EngineTests/TestResults/**/*.xml
-          tests/UITests/TestResults/**/*.dmp
-          tests/UITests/TestResults/**/*.xml
-    - name: Verify formatting (`run dotnet format C7.sln whitespace` to fix)
-      run: |
-        dotnet format C7.sln whitespace --verify-no-changes
     - name: Generate Asset Credits
       run: |
         python3 .github/scripts/generate_asset_credits.py "${PROJECT_DIR}"
@@ -105,22 +97,6 @@ jobs:
         cd ${PROJECT_DIR}
         dotnet build
         godot -v --headless --export${BUILD_SUFFIX} "Linux/X11" ../../build/${FOLDER_NAME}/${EXPORT_NAME}.x86_64
-    - name: Run tests
-      run: |
-        dotnet test --blame-hang-dump-type full --blame-hang-timeout 5m --logger:"console;verbosity=detailed"
-    - name: Upload Hang Dump
-      if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: hang-dump-${{ github.job }}-${{ github.run_id }}
-        path: |
-          tests/EngineTests/TestResults/**/*.dmp
-          tests/EngineTests/TestResults/**/*.xml
-          tests/UITests/TestResults/**/*.dmp
-          tests/UITests/TestResults/**/*.xml
-    - name: Verify formatting (`run dotnet format C7.sln whitespace` to fix)
-      run: |
-        dotnet format C7.sln whitespace --verify-no-changes
     - name: Generate Asset Credits
       run: |
           python3 .github/scripts/generate_asset_credits.py "${PROJECT_DIR}"
@@ -163,22 +139,6 @@ jobs:
         cd ${PROJECT_DIR}
         dotnet build
         godot -v --headless --export${BUILD_SUFFIX} "macOS" ../../build/${FOLDER_NAME}.zip
-    - name: Run tests
-      run: |
-        dotnet test --blame-hang-dump-type full --blame-hang-timeout 5m --logger:"console;verbosity=detailed"
-    - name: Upload Hang Dump
-      if: failure()
-      uses: actions/upload-artifact@v4
-      with:
-        name: hang-dump-${{ github.job }}-${{ github.run_id }}
-        path: |
-          tests/EngineTests/TestResults/**/*.dmp
-          tests/EngineTests/TestResults/**/*.xml
-          tests/UITests/TestResults/**/*.dmp
-          tests/UITests/TestResults/**/*.xml
-    - name: Verify formatting (`run dotnet format C7.sln whitespace` to fix)
-      run: |
-        dotnet format C7.sln whitespace --verify-no-changes
     - name: Generate Asset Credits
       run: |
           python3 .github/scripts/generate_asset_credits.py "${PROJECT_DIR}"

@@ -1,0 +1,39 @@
+name: Test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+    - 'Development'
+    # Add any long-lived branches that need CI here.
+  push:
+    branches:
+    - 'Development'
+    # Add any long-lived branches that need CI here.
+
+jobs:
+  Test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+    - name: Run tests
+      run: |
+        dotnet test --blame-hang-dump-type full --blame-hang-timeout 5m --logger:"console;verbosity=detailed"
+    - name: Upload Hang Dump
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: hang-dump-${{ github.job }}-${{ github.run_id }}
+        path: |
+          tests/EngineTests/TestResults/**/*.dmp
+          tests/EngineTests/TestResults/**/*.xml
+          tests/UITests/TestResults/**/*.dmp
+          tests/UITests/TestResults/**/*.xml
+    - name: Verify formatting (`run dotnet format C7.sln whitespace` to fix)
+      run: |
+        dotnet format C7.sln whitespace --verify-no-changes
