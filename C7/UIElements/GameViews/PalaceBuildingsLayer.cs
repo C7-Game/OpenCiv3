@@ -1,11 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using C7Engine;
 using C7Engine.PalaceMinigame;
 using Godot;
+using Serilog;
 
 [Tool]
 public partial class PalaceBuildingsLayer : TextureRect {
+	private static readonly ILogger Log = Serilog.Log.ForContext<PalaceBuildingsLayer>();
+
 	[Export] HBoxContainer switchButtonContainer;
 	ButtonGroup switchButtonGroup = new();
 
@@ -26,6 +30,10 @@ public partial class PalaceBuildingsLayer : TextureRect {
 		SetAnchorsPreset(LayoutPreset.FullRect);
 
 		cultures = ParsePalaceView();
+
+		if (cultures.Count == 0) // Failed to parse Palace data
+			return;
+
 		activeCulture = cultures.Keys.First();
 
 		foreach (Culture culture in cultures.Values) {
@@ -36,10 +44,14 @@ public partial class PalaceBuildingsLayer : TextureRect {
 	}
 
 	private Dictionary<string, Culture> ParsePalaceView() {
-		string configPath = Util.Civ3MediaPath("Text/PalaceView.txt");
-		ConfigParser parser = new();
-
-		return parser.Parse(configPath);
+		try {
+			string configPath = Util.Civ3MediaPath("Text/PalaceView.txt");
+			ConfigParser parser = new();
+			return parser.Parse(configPath);
+		} catch (Exception ex) {
+			Log.Warning(ex, "PalaceView.txt not found");
+			return [];
+		}
 	}
 
 	private void AddSwitchButton(Culture culture) {
@@ -88,6 +100,8 @@ public partial class PalaceBuildingsLayer : TextureRect {
 	}
 
 	public override void _GuiInput(InputEvent @event) {
+		if (cultures.Count == 0) return;
+
 		if (@event is InputEventMouseButton eventMouseButton) {
 			if (pendingBuilding == null) return;
 
