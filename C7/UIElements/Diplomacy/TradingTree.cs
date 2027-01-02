@@ -191,5 +191,6 @@ public partial class TradingTree : Tree {
 		tree.AddThemeColorOverride("relationship_line_color", transparent);
 		tree.AddThemeColorOverride("guide_color", transparent);
 		tree.AddThemeConstantOverride("v_separation", 1);
+		tree.AutoTooltip = false;
 	}
 }

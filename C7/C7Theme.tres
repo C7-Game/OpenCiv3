@@ -45,3 +45,4 @@ LineEdit/font_sizes/font_size = 14
 LineEdit/fonts/font = ExtResource("1_6qeon")
 LineEdit/styles/focus = SubResource("7")
 LineEdit/styles/normal = SubResource("7")
+Tree/colors/font_hovered_color = Color(0, 0, 0, 1)
