@@ -176,6 +176,30 @@ public partial class CityScreen : Control {
 		RenderFoodRow(foodEatenPerTurn: 3, foodSurplus: 1);
 
 		Hidden += OnExit;
+
+		AttachCodexLink(productionButton, () => lastInspectedCity?.itemBeingProduced switch {
+			UnitPrototype unit => unit.civilopediaEntry,
+			Building building => building.civilopediaEntry,
+			_ => null
+		});
+		AttachCodexLink(culturePerTurn, "GCON_Culture");
+		AttachCodexLink(totalCulture, "GCON_Culture");
+		AttachCodexLink(GetNodeOrNull<Label>("HBoxContainer/Background/Culture"), "GCON_Culture");
+		AttachCodexLink(foodLabel, "GCON_Food");
+		AttachCodexLink(foodDetails, "GCON_Food");
+		AttachCodexLink(productionLabel, "GCON_Shields");
+		AttachCodexLink(productionDetails, "GCON_Shields");
+		AttachCodexLink(shieldsInBoxContainer, "GCON_Shields");
+		AttachCodexLink(foodInBoxContainer, "GCON_Food");
+		AttachCodexLink(foodInGranaryContainer, "GCON_Food");
+		AttachCodexLink(shieldRowContainer, "GCON_Shields");
+		AttachCodexLink(foodRowContainer, "GCON_Food");
+		AttachCodexLink(commerceTaxesDetails, "GCON_Commerce");
+		AttachCodexLink(commerceScienceDetails, "GCON_Commerce");
+		AttachCodexLink(commerceHappinessDetails, "GCON_Happy_Faces");
+		AttachCodexLink(growthInLabel, "GCON_Food");
+		AttachCodexLink(granaryLabel, "GCON_Food");
+		AttachCodexLink(completeInLabel, "GCON_Shields");
 	}
 
 	public override void _UnhandledInput(InputEvent @event) {
@@ -309,6 +333,56 @@ public partial class CityScreen : Control {
 		EmitSignal(SignalName.CityScreenEntered, new ParameterWrapper<City>(lastInspectedCity));
 	}
 
+	private void AttachCodexLink(Control control, string key) {
+		AttachCodexLink(control, () => key);
+	}
+
+	private void AttachCodexLink(Control control, Func<string> keyProvider) {
+		if (control == null) return;
+		control.MouseFilter = Control.MouseFilterEnum.Stop;
+		control.GuiInput += (@event) => {
+			if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Right) {
+				string key = keyProvider?.Invoke();
+				if (!string.IsNullOrWhiteSpace(key)) {
+					PopupOverlay.GetOverlayForNode(this)?.OpenCodex(key);
+					AcceptEvent();
+				}
+			}
+		};
+	}
+
+	private void ShowBuildingContextMenu(Building building, Vector2 position) {
+		PopupMenu menu = new PopupMenu();
+		menu.AddThemeFontSizeOverride("font_size", 14);
+		List<Action> actions = new();
+		// TODO: Add "Sell Building" when building selling is implemented.
+		menu.AddItem($"Codex: {building.name}");
+		actions.Add(() => PopupOverlay.GetOverlayForNode(this)?.OpenCodex(building.civilopediaEntry));
+		if (building.contentFacesInCity > 0 || building.unhappyFacesInCity > 0 || building.contentFacesInAllCities > 0 || building.unhappyFacesInAllCities > 0) {
+			menu.AddItem("Codex: Happy Faces");
+			actions.Add(() => PopupOverlay.GetOverlayForNode(this)?.OpenCodex("GCON_Happy_Faces"));
+		}
+		if (building.maintenanceCost > 0) {
+			menu.AddItem("Codex: Maintenance");
+			actions.Add(() => PopupOverlay.GetOverlayForNode(this)?.OpenCodex("GCON_Maintenance"));
+		}
+		if (building.culturePerTurn > 0) {
+			menu.AddItem("Codex: Culture");
+			actions.Add(() => PopupOverlay.GetOverlayForNode(this)?.OpenCodex("GCON_Culture"));
+		}
+		menu.IdPressed += (long pressedId) => {
+			int idx = (int)pressedId;
+			if (idx >= 0 && idx < actions.Count) {
+				actions[idx]();
+			}
+			menu.QueueFree();
+		};
+		menu.PopupHide += menu.QueueFree;
+		AddChild(menu);
+		menu.Position = (Vector2I)position;
+		menu.Popup();
+	}
+
 	private void OnExit() {
 		productionMenu.Hide();
 		tileAssignmentLayer.city = null;
@@ -332,7 +406,10 @@ public partial class CityScreen : Control {
 
 			TextureRect resourceRect = new() {
 				Texture = texture,
+				MouseFilter = MouseFilterEnum.Stop,
+				TooltipText = resource.Name,
 			};
+			AttachCodexLink(resourceRect, "GCON_ResourcesS");
 
 			Label resourceLabel = new() {
 				Text = count.ToString(),
@@ -364,7 +441,10 @@ public partial class CityScreen : Control {
 
 			TextureRect resourceRect = new() {
 				Texture = texture,
+				MouseFilter = MouseFilterEnum.Stop,
+				TooltipText = resource.Name,
 			};
+			AttachCodexLink(resourceRect, "GCON_ResourcesL");
 
 			resourceContainer.AddChild(resourceCount);
 			resourceContainer.AddChild(resourceRect);
@@ -386,21 +466,25 @@ public partial class CityScreen : Control {
 	private HBoxContainer BuildBuildingRow(Building building, int commerce, int culture) {
 		HBoxContainer row = new();
 		row.AddThemeConstantOverride("separation", 4);
+		row.MouseFilter = Control.MouseFilterEnum.Stop;
 
 		TextureRect buildingIcon = new() {
 			Texture = TextureLoader.Load("building_icons.small", building, useCache: true),
 			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 			CustomMinimumSize = new Vector2(32, 32),
+			MouseFilter = Control.MouseFilterEnum.Ignore,
 		};
 		row.AddChild(buildingIcon);
 
 		VBoxContainer details = new();
 		details.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		details.AddThemeConstantOverride("separation", 0);
+		details.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 		Label nameLabel = new() {
 			Text = building.name,
+			MouseFilter = Control.MouseFilterEnum.Ignore,
 		};
 		nameLabel.AddThemeFontSizeOverride("font_size", 10);
 		details.AddChild(nameLabel);
@@ -408,6 +492,7 @@ public partial class CityScreen : Control {
 		if (commerce != 0 || culture != 0) {
 			HBoxContainer yieldRow = new();
 			yieldRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+			yieldRow.MouseFilter = Control.MouseFilterEnum.Ignore;
 
 			if (commerce != 0) {
 				string textureKey = commerce > 0 ? "icons.good_gold" : "icons.wasted_gold";
@@ -416,6 +501,7 @@ public partial class CityScreen : Control {
 
 			Control spacer = new() {
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+				MouseFilter = Control.MouseFilterEnum.Ignore,
 			};
 			yieldRow.AddChild(spacer);
 
@@ -427,6 +513,12 @@ public partial class CityScreen : Control {
 		}
 
 		row.AddChild(details);
+		row.GuiInput += (@event) => {
+			if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Right) {
+				ShowBuildingContextMenu(building, mb.GlobalPosition);
+				AcceptEvent();
+			}
+		};
 		return row;
 	}
 
@@ -442,7 +534,7 @@ public partial class CityScreen : Control {
 				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 				CustomMinimumSize = new Vector2(20, 20),
 				TooltipText = tooltip,
-				MouseFilter = MouseFilterEnum.Stop,
+				MouseFilter = MouseFilterEnum.Ignore,
 			};
 			group.AddChild(icon);
 		}
@@ -484,7 +576,7 @@ public partial class CityScreen : Control {
 
 		int xOffset = 0;
 		for (int i = 0; i < foodEatenPerTurn; ++i) {
-			TextureRect icon = new() { Texture = eatenFoodTexture };
+			TextureRect icon = new() { Texture = eatenFoodTexture, MouseFilter = MouseFilterEnum.Ignore };
 			foodRowContainer.AddChild(icon);
 			icon.SetPosition(new Vector2(xOffset, 0));
 			xOffset += Math.Min(spacePerIcon, iconWidth + 10);
@@ -492,7 +584,7 @@ public partial class CityScreen : Control {
 
 		xOffset = width - iconWidth;
 		for (int i = 0; i < foodSurplus; ++i) {
-			TextureRect icon = new() { Texture = foodTexture };
+			TextureRect icon = new() { Texture = foodTexture, MouseFilter = MouseFilterEnum.Ignore };
 			foodRowContainer.AddChild(icon);
 			icon.SetPosition(new Vector2(xOffset, 0));
 			xOffset -= Math.Min(spacePerIcon, iconWidth + 10);
@@ -543,6 +635,7 @@ public partial class CityScreen : Control {
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
 				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 			++nonEmptySquares;
 		}
@@ -552,6 +645,7 @@ public partial class CityScreen : Control {
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
 				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 			++nonEmptySquares;
 		}
@@ -560,7 +654,8 @@ public partial class CityScreen : Control {
 				Texture = emptyFoodTexture,
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
-				CustomMinimumSize = new Vector2(iconSize, iconSize)
+				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 		}
 	}
@@ -607,6 +702,7 @@ public partial class CityScreen : Control {
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
 				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 		}
 		for (int i = 0; i < foodLostInGranaryPerTurn; ++i) {
@@ -615,6 +711,7 @@ public partial class CityScreen : Control {
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
 				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 		}
 
@@ -628,6 +725,7 @@ public partial class CityScreen : Control {
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
 				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 		}
 		for (int i = 0; i < foodLostPerTurn; ++i) {
@@ -636,6 +734,7 @@ public partial class CityScreen : Control {
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
 				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 		}
 
@@ -644,7 +743,8 @@ public partial class CityScreen : Control {
 				Texture = emptyFoodTexture,
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspect,
-				CustomMinimumSize = new Vector2(iconSize, iconSize)
+				CustomMinimumSize = new Vector2(iconSize, iconSize),
+				MouseFilter = MouseFilterEnum.Ignore,
 			});
 		}
 	}
@@ -726,7 +826,7 @@ public partial class CityScreen : Control {
 
 		int xOffset = 0;
 		for (int i = 0; i < corruptShields; ++i) {
-			TextureRect icon = new() { Texture = corruptShieldTexture };
+			TextureRect icon = new() { Texture = corruptShieldTexture, MouseFilter = MouseFilterEnum.Ignore };
 			shieldRowContainer.AddChild(icon);
 			icon.SetPosition(new Vector2(xOffset, 0));
 			xOffset += Math.Min(spacePerIcon, iconWidth);
@@ -734,7 +834,7 @@ public partial class CityScreen : Control {
 
 		xOffset = width - iconWidth;
 		for (int i = 0; i < goodShields; ++i) {
-			TextureRect icon = new() { Texture = shieldTexture };
+			TextureRect icon = new() { Texture = shieldTexture, MouseFilter = MouseFilterEnum.Ignore };
 			shieldRowContainer.AddChild(icon);
 			icon.SetPosition(new Vector2(xOffset, 0));
 			xOffset -= Math.Min(spacePerIcon, iconWidth);
@@ -867,6 +967,7 @@ public partial class CityScreen : Control {
 			TextureButton tb = new();
 			tb.TextureNormal = PopHead.GetTexture(cr, eraNum);
 			tb.SetPosition(new Vector2(xPos, POP_HEAD_OFFSET_Y));
+			AttachCodexLink(tb, "GCON_Moods");
 
 			List<CitizenType> specialistTypes = null;
 			EngineStorage.ReadGameData((GameData gameData) => { specialistTypes = city.owner.GetKnownSpecialists(gameData); });
@@ -936,6 +1037,7 @@ public partial class CityScreen : Control {
 		TextureButton tb = new();
 		tb.TextureNormal = PopHead.GetTexture(cr, eraNum);
 		tb.SetPosition(new Vector2(xPos, POP_HEAD_OFFSET_Y));
+		AttachCodexLink(tb, "GCON_Moods");
 		background.AddChild(tb);
 		popHeads.Add(tb);
 		return xPos + PopHead.HEAD_SIZE;

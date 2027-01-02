@@ -47,17 +47,28 @@ public partial class TradeOfferUi : Tree {
 			techs.Add(child);
 		}
 
+		// TODO: Add strategic resources, luxuries, and maps when they are tradeable, with Codex links to GCON_ResourcesS, GCON_ResourcesL, and GCON_Maps.
+
 		RefreshUiForOffer();
 	}
 
 	public void HandleClicks(TradeOfferUi other, Action offerUpdated) {
 		this.ItemMouseSelected += (Vector2 mousePos, long mouseButtonIndex) => {
 			TreeItem ti = this.GetSelected();
+			if (ti == null) {
+				return;
+			}
 			ti.Deselect(0);
 
 			// Handle techs being clicked on.
 			if (techs.Contains(ti)) {
 				Tech t = tradeableTechs.Find(x => x.Name == ti.GetText(0));
+				if (mouseButtonIndex == 2) {
+					if (t != null && !string.IsNullOrWhiteSpace(t.CivilopediaEntry)) {
+						PopupOverlay.GetOverlayForNode(this)?.OpenCodex(t.CivilopediaEntry);
+					}
+					return;
+				}
 				currentOffer.techs.Remove(t);
 			}
 			if (ti == lumpSumGold && mouseButtonIndex != 2) {

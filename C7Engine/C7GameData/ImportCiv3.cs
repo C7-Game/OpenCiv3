@@ -1623,6 +1623,7 @@ namespace C7GameData {
 				if (bldg.Name == "Wealth") {
 					SaveInflow inflow = new () {
 						name = bldg.Name,
+						civilopediaEntry = bldg.CivilopediaEntry,
 						iconRowIndex = pediaIcons.GetBuildingRowNumber(bldg.CivilopediaEntry),
 						localYield = [
 							new SaveLocalYield(InflowYield.commerce, "inflows.result.wealth.commerce"),

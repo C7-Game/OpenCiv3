@@ -15,7 +15,7 @@ public partial class CivilopediaButton : Civ3TextureButton {
 	}
 
 	public override void _Pressed() {
-		popupOverlay.ShowPopup(new CodexPopup(), PopupOverlay.PopupCategory.Info);
+		popupOverlay.OpenCodex();
 		ReleaseFocus();
 	}
 }

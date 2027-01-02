@@ -25,6 +25,7 @@ public enum InflowYield {
 }
 public class Inflow : IProducible {
 	public string name { get; set; }
+	public string civilopediaEntry { get; set; }
 	public int populationCost { get; set; }
 	public Tech requiredTech { get; set; }
 	public HashSet<Resource> requiredResources { get; set; }
@@ -46,6 +47,10 @@ public class Inflow : IProducible {
 
 	public Inflow(SaveInflow saveInflow, BehaviorEngine luaRulesEngine) {
 		this.name = saveInflow.name;
+		this.civilopediaEntry = saveInflow.civilopediaEntry;
+		if (string.IsNullOrEmpty(this.civilopediaEntry) && string.Equals(saveInflow.name, "Wealth", StringComparison.OrdinalIgnoreCase)) {
+			this.civilopediaEntry = "BLDG_Wealth";
+		}
 		this.iconRowIndex = saveInflow.iconRowIndex;
 		this.localYield = saveInflow.localYield.ConvertAll(y => new LocalYield(y.yieldType, luaRulesEngine, y.yieldCalculation));
 	}

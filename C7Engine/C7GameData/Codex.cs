@@ -155,8 +155,14 @@ namespace C7GameData {
 			joined = LinkRegex.Replace(joined, match =>
 				$"[{match.Groups[1].Value}](key:{match.Groups[2].Value.Trim()})");
 
-			if (joined.StartsWith('{') && joined.EndsWith('}') && joined.Length > 2 && !joined.Contains('\t')) {
-				joined = "## " + joined.Substring(1, joined.Length - 2).Trim();
+			string trimmed = joined.TrimEnd();
+			if (trimmed.StartsWith('{') && trimmed.EndsWith('}') && trimmed.Length > 2) {
+				string heading = trimmed.Substring(1, trimmed.Length - 2).Trim();
+				if (heading.Length > 0 && !heading.Contains('\t')) {
+					joined = "## " + heading;
+				} else {
+					joined = BoldRegex.Replace(joined, "**$1**");
+				}
 			} else {
 				joined = BoldRegex.Replace(joined, "**$1**");
 			}

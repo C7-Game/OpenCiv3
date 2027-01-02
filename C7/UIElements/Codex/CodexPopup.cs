@@ -107,8 +107,13 @@ public partial class CodexPopup : Popup {
 
 	private RichTextLabel articleLabel;
 	private bool articleIsMarkdown;
+	private readonly string initialKey;
 
-	public CodexPopup() {
+	public CodexPopup() : this(null) {
+	}
+
+	public CodexPopup(string initialKey) {
+		this.initialKey = initialKey;
 		// Shown via PopupOverlay.ShowPopup, which reads these before _Ready.
 		alignment = BoxContainer.AlignmentMode.Center;
 		margins = new Margins();
@@ -137,7 +142,13 @@ public partial class CodexPopup : Popup {
 		}
 
 		CreateChrome();
+		if (!string.IsNullOrWhiteSpace(initialKey) && NavigateToKey(initialKey, pushHistory: false)) {
+			return;
+		}
 		Navigate(new Page(PageKind.Main, null, null, false));
+		if (!string.IsNullOrWhiteSpace(initialKey)) {
+			ShowBrokenLinkNotice();
+		}
 	}
 
 	private void CreateChrome() {
@@ -650,8 +661,9 @@ public partial class CodexPopup : Popup {
 		if (markdownScript != null) {
 			try {
 				label = markdownScript.New().As<RichTextLabel>();
-				// Do not let the markdown renderer open key:/URLs; navigation is a later phase.
+				// Handle Codex key: links ourselves; do not open URLs.
 				label.Set("automatic_links", false);
+				label.Set("assume_https_links", false);
 				articleIsMarkdown = true;
 			} catch (Exception) {
 				label = null;
@@ -672,15 +684,150 @@ public partial class CodexPopup : Popup {
 		label.AddThemeFontSizeOverride("mono_font_size", BodyFontSize);
 		label.BbcodeEnabled = true;
 		label.TabSize = 5;
+		Color linkColor = new("1a4ea8");
+		Color linkHoverColor = new("6a2ca0");
+		label.MetaUnderlined = true;
 		label.AddThemeColorOverride("default_color", BodyTextColor);
+		foreach (string name in new[] { "link_color", "default_link_color", "meta_color" }) {
+			label.AddThemeColorOverride(name, linkColor);
+		}
+		foreach (string name in new[] { "font_hover_color", "font_hovered_color", "link_hover_color" }) {
+			label.AddThemeColorOverride(name, linkHoverColor);
+		}
+		if (label.HasSignal("unhandled_link_clicked")) {
+			label.Connect("unhandled_link_clicked", Callable.From<Variant>(OnArticleMetaClicked));
+		} else {
+			label.MetaClicked += OnArticleMetaClicked;
+		}
 		return label;
 	}
 
 	private void SetArticleText(string text) {
 		if (articleIsMarkdown) {
-			articleLabel.Set("markdown_text", text);
+			articleLabel.Set("markdown_text", StyleCodexLinks(text));
 		} else {
 			articleLabel.Text = text;
+		}
+	}
+
+	private static string StyleCodexLinks(string text) {
+		if (string.IsNullOrEmpty(text)) {
+			return text;
+		}
+		// Color key: links blue; underline is handled by RichTextLabel meta styling.
+		return System.Text.RegularExpressions.Regex.Replace(
+			text,
+			@"\[([^\]]+)\]\((key:[^)]+)\)",
+			"[color=#1a4ea8][$1]($2)[/color]");
+	}
+
+	private void OnArticleMetaClicked(Variant meta) {
+		string key = ParseCodexLinkKey(meta);
+		if (key == null) {
+			return;
+		}
+
+		if (NavigateToKey(key)) {
+			return;
+		}
+
+		ShowBrokenLinkNotice();
+	}
+
+	public bool NavigateToKey(string key, bool pushHistory = true) {
+		string normalized = CodexLinkKey.Normalize(key);
+		CodexSection? section;
+		CodexArticle article;
+		if (!TryResolveArticle(normalized, out section, out article)) {
+			if (TryNavigateToSection(normalized, pushHistory)) {
+				return true;
+			}
+			return false;
+		}
+		Page page = new(PageKind.Entry, section, article, false);
+		if (pushHistory) {
+			Navigate(page);
+		} else {
+			ShowPageAsRoot(page);
+		}
+		return true;
+	}
+
+	private bool TryNavigateToSection(string key, bool pushHistory) {
+		string sectionName = CodexLinkKey.ParseMenuSectionName(key);
+		if (sectionName == null) {
+			return false;
+		}
+		// Special case for Wonders since the section name is GreatWonders but section link is MENU_Wonders
+		if (sectionName.Equals("Wonders", StringComparison.OrdinalIgnoreCase)) {
+			sectionName = nameof(CodexSection.GreatWonders);
+		}
+		if (!Enum.TryParse(sectionName, ignoreCase: true, out CodexSection section) || !Enum.IsDefined(section)) {
+			return false;
+		}
+		Page page = new(PageKind.Section, section, null, false);
+		if (pushHistory) {
+			Navigate(page);
+		} else {
+			ShowPageAsRoot(page);
+		}
+		return true;
+	}
+
+	private void ShowPageAsRoot(Page page) {
+		history.Clear();
+		history.Add(page);
+		historyIndex = 0;
+		DrawPage(page);
+	}
+
+	private static string ParseCodexLinkKey(Variant meta) {
+		string value = meta.VariantType == Variant.Type.String ? meta.AsString() : meta.ToString();
+		return CodexLinkKey.Parse(value);
+	}
+
+	private bool TryResolveArticle(string key, out CodexSection? section, out CodexArticle article) {
+		foreach (KeyValuePair<CodexSection, List<CodexArticle>> pair in articlesBySection) {
+			foreach (CodexArticle candidate in pair.Value) {
+				if (string.Equals(candidate.Key, key, StringComparison.OrdinalIgnoreCase)) {
+					section = pair.Key;
+					article = candidate;
+					return true;
+				}
+			}
+		}
+		section = null;
+		article = null;
+		return false;
+	}
+
+	public void ShowBrokenLinkNotice() {
+		// Keep Codex open and in place; show a brief local notice.
+		PanelContainer panel = new() { MouseFilter = MouseFilterEnum.Ignore };
+		StyleBoxFlat style = new() {
+			BgColor = new Color(0.98f, 0.96f, 0.86f, 0.98f),
+			BorderColor = new Color(0.35f, 0.28f, 0.18f),
+		};
+		style.SetBorderWidthAll(1);
+		style.SetContentMarginAll(4);
+		panel.AddThemeStyleboxOverride("panel", style);
+		Label notice = new() {
+			Text = "No Codex page for this link.",
+		};
+		notice.AddThemeFontSizeOverride("font_size", 11);
+		notice.AddThemeColorOverride("font_color", new Color(0.2f, 0.18f, 0.14f));
+		panel.AddChild(notice);
+		AddChild(panel);
+		Vector2 mouse = GetLocalMousePosition();
+		panel.Position = mouse + new Vector2(12, 12);
+		SceneTree tree = GetTree();
+		if (tree != null) {
+			SceneTreeTimer timer = tree.CreateTimer(1.5);
+			timer.Timeout += () => {
+				if (IsInstanceValid(panel)) {
+					panel.QueueFree();
+				}
+			};
 		}
 	}
 

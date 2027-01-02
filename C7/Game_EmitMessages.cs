@@ -24,7 +24,7 @@ public partial class Game {
 				if (i > 0) {
 					sb.Append(delimeter).Append(" ");
 				}
-				sb.Append($"[url={trait}][color=Blue]");
+				sb.Append($"[url=GCON_Strengths][color=Blue]");
 				sb.Append(trait);
 				sb.Append("[/color][/url]");
 				sb.Append(" ");
@@ -256,7 +256,7 @@ public partial class Game {
 	}
 
 	public void EmitCityRansackedSignal(MsgCityRansacked msg) {
-		var ransacked = $"[url=no idea][color=Blue]ransacked[/color][/url]";
+		var ransacked = $"[url=GCON_Barbarians][color=Blue]ransacked[/color][/url]";
 		var message = $"{msg.city.name} was {ransacked} by {msg.barbTribe} tribe!" +
 					  $" They have carried away {msg.goldLiberated} gold!\nWe [i]must build[/i] our military!";
 

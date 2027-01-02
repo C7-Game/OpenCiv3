@@ -118,6 +118,7 @@ public partial class TechBox : TextureButton {
 
 		this.MouseEntered += ShowTooltip;
 		this.MouseExited += UpdateLabelTheme;
+		this.GuiInput += OnGuiInput;
 
 		int offsetX = techIconTexture.GetWidth() + 7;
 		int offsetY = 0;
@@ -160,6 +161,13 @@ public partial class TechBox : TextureButton {
 
 		if (TruncatedToFullTechTextMap.TryGetValue(tech.Name, out string fullText))
 			this.TooltipText = $"{fullText}";
+	}
+
+	private void OnGuiInput(InputEvent @event) {
+		if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Right) {
+			PopupOverlay.GetOverlayForNode(this)?.OpenCodex(tech.CivilopediaEntry);
+			AcceptEvent();
+		}
 	}
 
 	private void UpdateLabelTheme() {
