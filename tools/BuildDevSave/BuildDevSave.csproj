@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\QueryCiv3\QueryCiv3.csproj" />
-    <ProjectReference Include="..\..\C7Engine\C7Engine.csproj" />
+    <ProjectReference Include="..\..\src\QueryCiv3\QueryCiv3.csproj" />
+    <ProjectReference Include="..\..\src\C7Engine\C7Engine.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

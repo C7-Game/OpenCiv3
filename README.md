@@ -41,10 +41,10 @@ Additional information about the project can be found at www.openciv3.org.
 
 ## What are those subfolders?
 
-- Blast - An Apache-2.0 library for decompressing PKWare DCL, the compression used for Civ3 BIQ and SAV files. Copied from [jamestefler/Blast/Blast](https://github.com/jamestelfer/Blast/tree/3f8c7919c0444c75121f7371c812ec5c2bb9905b/Blast), used by QueryCiv3
-- C7 - The core game, which runs on the Godot engine.
-- C7Engine - The mechanics of the game, including AI logic.
-- C7GameData - Stores native game data, which will be saved to disc when the save feature is merged.
-- ConvertCiv3Media - A library dedicated to reading images and animations from Civ3, used by C7 at the time being.
-- EngineTests - Tests for logic in the engine.
-- QueryCiv3 - A data reader for Civ3 BIQ and SAV files that fetches data based on offsets from labeled section headers, used by C7
+- `src/C7` - The core game, which runs on the Godot engine.
+- `src/C7Engine` - The mechanics of the game, including AI logic and native game data (`C7GameData`).
+- `src/ConvertCiv3Media` - A library dedicated to reading images, animations, and audio from Civ3, used by C7 at the time being.
+- `src/QueryCiv3` - A data reader for Civ3 BIQ and SAV files that fetches data based on offsets from labeled section headers, used by C7.
+- `tests/EngineTests` - Tests for logic in the engine.
+- `tests/UITests` - Tests for UI components.
+- `tools/BuildDevSave` - Console utility for generating development save files.

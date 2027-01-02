@@ -8,7 +8,7 @@ namespace BuildDevSave {
 	class Program {
 
 		static string GetCiv3Path { get => Civ3Location.GetCiv3Path(); }
-		static string C7DefaultSaveDir { get => @"../../C7/Text"; }
+		static string C7DefaultSaveDir { get => @"../../src/C7/Text"; }
 
 		static void Info(string path, SaveGame save) {
 			Console.WriteLine($"generated save file from {path}:");
