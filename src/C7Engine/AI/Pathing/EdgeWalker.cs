@@ -14,7 +14,7 @@ namespace C7Engine.Pathing {
 		}
 
 		public override IEnumerable<Edge<Tile>> getEdges(Tile node) {
-			List<Edge<Tile>> result = new List<Edge<Tile>>();
+			List<Edge<Tile>> result = new List<Edge<Tile>>(node.neighbors.Count);
 			foreach (KeyValuePair<TileDirection, Tile> pair in node.neighbors) {
 				TileDirection direction = pair.Key;
 				Tile neighbor = pair.Value;

@@ -188,8 +188,9 @@ public partial class Tile {
 	// Returns the tiles in the spiral ordering defined by
 	// GetTileAtNeighborIndex(i).
 	public List<Tile> GetTilesWithinRankDistance(int rank) {
-		List<Tile> result = new();
-		for (int i = 0; i < (rank * 2 + 1) * (rank * 2 + 1); ++i) {
+		int maxCount = (rank * 2 + 1) * (rank * 2 + 1);
+		List<Tile> result = new(maxCount);
+		for (int i = 0; i < maxCount; ++i) {
 			Tile t = GetTileAtNeighborIndex(i);
 			if (RankDistanceTo(t) <= rank) {
 				result.Add(t);
@@ -202,8 +203,9 @@ public partial class Tile {
 	// Same as GetTilesWithinRankDistance, but includes "corner tiles",
 	// i.e., returns perfect tile squares.
 	public List<Tile> GetTilesWithinTileSquare(int rank) {
-		List<Tile> result = new();
-		for (int i = 0; i < (rank * 2 + 1) * (rank * 2 + 1); ++i) {
+		int maxCount = (rank * 2 + 1) * (rank * 2 + 1);
+		List<Tile> result = new(maxCount);
+		for (int i = 0; i < maxCount; ++i) {
 			Tile t = GetTileAtNeighborIndex(i);
 			result.Add(t);
 		}

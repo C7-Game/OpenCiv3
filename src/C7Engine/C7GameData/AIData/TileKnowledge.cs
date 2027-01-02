@@ -79,27 +79,37 @@ namespace C7GameData {
 				return GetTilesVisibleToUnit(location);
 			}
 
-			List<Tile> tiles = new List<Tile>();
-			if (!_player.HasUnitsOnTile(location) && location.IsOwnedByPlayer(_player)) {
+			if (location.IsOwnedByPlayer(_player)) {
 				// A tile within a city's borders and all of its neighbors are active.
 				// A unit's visibility might be going further than that of a city,
 				// so we don't need to calculate this here.
+				List<Tile> tiles = new List<Tile>(location.neighbors.Count);
 				foreach (var neighbor in location.neighbors.Values) {
 					tiles.Add(neighbor);
 				}
+				return tiles;
 			}
 
-			return tiles;
+			return new List<Tile>(0);
 		}
 
 		public List<Tile> GetTilesVisibleToUnits(IEnumerable<Tile> unitTiles) {
-			return unitTiles.SelectMany(GetTilesVisibleToUnit).Distinct().ToList();
+			HashSet<Tile> result = new();
+			foreach (Tile unitTile in unitTiles) {
+				AddTilesVisibleToUnit(unitTile, result);
+			}
+			return new List<Tile>(result);
 		}
 
 		public List<Tile> GetTilesVisibleToUnit(Tile unitLocation) {
-			// TODO: Make visibility configurable in game rules
 			// Space for current tile, 8 inner ring tiles, 16 outer ring tiles
-			HashSet<Tile> result = [];
+			HashSet<Tile> result = new(25);
+			AddTilesVisibleToUnit(unitLocation, result);
+			return new List<Tile>(result);
+		}
+
+		private void AddTilesVisibleToUnit(Tile unitLocation, HashSet<Tile> result) {
+			// TODO: Make visibility configurable in game rules
 			result.Add(unitLocation);
 			int unitHeight = unitLocation.overlayTerrainType.height;
 
@@ -108,10 +118,20 @@ namespace C7GameData {
 			// Units with radar can see X (2 in OG game, configurable here) tiles away, regardless of terrain.
 			// They also don't need to be the "top" unit on the tile, if they exist on the tile, they boost visibility.
 			// TODO: currently this checks for any unit on the tile with radar, not if it's the player's
-			var anyRadarUnits = unitLocation.unitsOnTile.Any(u => u.unitType.hasRadar);
+			bool anyRadarUnits = false;
+			foreach (MapUnit u in unitLocation.unitsOnTile) {
+				if (u.unitType.hasRadar) {
+					anyRadarUnits = true;
+					break;
+				}
+			}
 			if (anyRadarUnits) {
-				result.UnionWith(unitLocation.GetTilesWithinTileSquare(rules.RadarTileVisibility).Where(Tile.IsTileValid));
-				return [.. result];
+				foreach (Tile t in unitLocation.GetTilesWithinTileSquare(rules.RadarTileVisibility)) {
+					if (Tile.IsTileValid(t)) {
+						result.Add(t);
+					}
+				}
+				return;
 			}
 
 			foreach (var (innerTileDirection, innerRingNeighbor) in unitLocation.neighbors) {
@@ -183,7 +203,6 @@ namespace C7GameData {
 					}
 				}
 			}
-			return [.. result];
 		}
 
 		public bool isTileKnown(Tile t) {
@@ -202,17 +221,19 @@ namespace C7GameData {
 		 * This prevents external modifications.
 		 **/
 		public List<Tile> AllKnownTiles() {
-			List<Tile> list = new List<Tile>();
-			foreach (Tile t in knownTiles) {
-				list.Add(t);
-			}
-			return list;
+			return new List<Tile>(knownTiles);
 		}
 
 		public void RecomputeActiveTiles() {
 			activeTiles.Clear();
 			foreach (Tile t in knownTiles) {
-				activeTiles.UnionWith(GetTilesVisibleFrom(t));
+				if (_player.HasUnitsOnTile(t)) {
+					AddTilesVisibleToUnit(t, activeTiles);
+				} else if (t.IsOwnedByPlayer(_player)) {
+					foreach (var neighbor in t.neighbors.Values) {
+						activeTiles.Add(neighbor);
+					}
+				}
 			}
 		}
 

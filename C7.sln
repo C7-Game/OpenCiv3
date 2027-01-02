@@ -17,6 +17,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UITests", "tests\UITests\UI
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BuildDevSave", "tools\BuildDevSave\BuildDevSave.csproj", "{E66928C1-157B-42D3-AEC5-88F41C7A7846}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ProfileSim", "tools\ProfileSim\ProfileSim.csproj", "{D213F143-D3F2-419F-88F2-64CFE81C1022}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8C955B11-CC6A-4BED-BE2A-89DB985A3A18}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
@@ -94,6 +96,14 @@ Global
 		{E66928C1-157B-42D3-AEC5-88F41C7A7846}.ExportRelease|Any CPU.Build.0 = Debug|Any CPU
 		{E66928C1-157B-42D3-AEC5-88F41C7A7846}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E66928C1-157B-42D3-AEC5-88F41C7A7846}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.ExportDebug|Any CPU.Build.0 = Debug|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.ExportRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.ExportRelease|Any CPU.Build.0 = Release|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D213F143-D3F2-419F-88F2-64CFE81C1022}.Release|Any CPU.Build.0 = Release|Any CPU
 		{D420363F-5260-42D6-883A-BC1D970B39D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D420363F-5260-42D6-883A-BC1D970B39D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D420363F-5260-42D6-883A-BC1D970B39D9}.ExportDebug|Any CPU.ActiveCfg = Debug|Any CPU

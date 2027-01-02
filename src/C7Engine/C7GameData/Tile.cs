@@ -240,7 +240,13 @@ namespace C7GameData {
 		}
 
 		public List<Tile> GetLandNeighbors() {
-			return neighbors.Values.Where(tile => tile != NONE && !tile.baseTerrainType.isWater()).ToList();
+			List<Tile> result = new List<Tile>(neighbors.Count);
+			foreach (Tile tile in neighbors.Values) {
+				if (tile != NONE && !tile.baseTerrainType.isWater()) {
+					result.Add(tile);
+				}
+			}
+			return result;
 		}
 
 		/**

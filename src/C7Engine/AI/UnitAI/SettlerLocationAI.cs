@@ -21,14 +21,14 @@ namespace C7Engine {
 		public static Dictionary<Tile, float> GetScoredSettlerCandidates(Tile start, Player player, HashSet<Tile> excludedTiles = null) {
 			List<MapUnit> playerUnits = player.units;
 			// TODO: handle settling other continents
-			IEnumerable<Tile> candidates = player.tileKnowledge.AllKnownTiles().Where(t => !IsInvalidCityLocation(t) && t.continent == start.continent);
+			IEnumerable<Tile> candidates = player.tileKnowledge.knownTiles.Where(t => !IsInvalidCityLocation(t) && t.continent == start.continent);
 			Dictionary<Tile, float> scores = AssignTileScores(start, player, candidates, playerUnits.FindAll(u => u.unitType.name == "Settler"), excludedTiles);
 			return scores;
 		}
 
 		private static Dictionary<Tile, float> AssignTileScores(Tile startTile, Player player, IEnumerable<Tile> candidates, List<MapUnit> playerSettlers, HashSet<Tile> excludedTiles = null) {
 			Dictionary<Tile, float> scores = new();
-			var memo = new Dictionary<string, float>();
+			var memo = new Dictionary<Tile, float>();
 
 			// Only tiles the settler failed to reach (issue #213) are excluded.
 			candidates = candidates.Where(t => !SettlerAlreadyMovingTowardsTile(t, playerSettlers) && t.IsAllowCities() && (excludedTiles == null || !excludedTiles.Contains(t)));
@@ -80,9 +80,8 @@ namespace C7Engine {
 			return scores;
 		}
 
-		private static float GetTileYieldScore(Tile t, Player owner, Dictionary<string, float> memo) {
-			var key = $"Tile_{t.XCoordinate}_{t.YCoordinate}";
-			if (memo.TryGetValue(key, out var value))
+		private static float GetTileYieldScore(Tile t, Player owner, Dictionary<Tile, float> memo) {
+			if (memo.TryGetValue(t, out var value))
 				return value;
 
 			float score = owner.civilization.Adjustments.FoodYieldBonus * t.FoodYield(owner).yield;
@@ -96,7 +95,7 @@ namespace C7Engine {
 				}
 			}
 
-			memo[key] = score;
+			memo[t] = score;
 			return score;
 		}
 
@@ -129,16 +128,21 @@ namespace C7Engine {
 		private static bool SettlerAlreadyMovingTowardsTile(Tile tile, List<MapUnit> playerSettlers) {
 			foreach (MapUnit otherSettler in playerSettlers) {
 				if (otherSettler.currentAI is SettlerAI otherSettlerAI) {
-					Tile otherDestination = ((SettlerAI)(otherSettler.currentAI)).data.destination;
+					Tile otherDestination = otherSettlerAI.data.destination;
 					if (otherDestination == tile) {
 						return true;
 					}
-					if (otherDestination.GetLandNeighbors().Exists(innerRingTile => innerRingTile == tile)) {
-						return true;
-					}
-					foreach (Tile innerRingTile in otherDestination.GetLandNeighbors()) {
-						if (innerRingTile.GetLandNeighbors().Exists(outerRingTile => outerRingTile == tile)) {
+					foreach (Tile innerRingTile in otherDestination.neighbors.Values) {
+						if (innerRingTile == Tile.NONE || innerRingTile.baseTerrainType.isWater()) {
+							continue;
+						}
+						if (innerRingTile == tile) {
 							return true;
+						}
+						foreach (Tile outerRingTile in innerRingTile.neighbors.Values) {
+							if (outerRingTile == tile && outerRingTile != Tile.NONE && !outerRingTile.baseTerrainType.isWater()) {
+								return true;
+							}
 						}
 					}
 				}

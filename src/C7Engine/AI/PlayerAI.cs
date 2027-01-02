@@ -249,7 +249,7 @@ namespace C7Engine {
 				return null;
 			}
 
-			List<Tile> reachableBarbCampsTiles = player.tileKnowledge.AllKnownTiles()
+			List<Tile> reachableBarbCampsTiles = player.tileKnowledge.knownTiles
 				.Where(t => unit.CanEnter(t) && t.HasBarbarianCamp()).ToList();
 
 			Tile closestBarbCamp = Tile.NONE;
